@@ -15,3 +15,5 @@ Sitio publicado: https://cotizador-fasor.netlify.app
 
 Cada cambio que se guarde en la rama `main` de este repositorio se publica solo en Netlify en uno o dos minutos.
 Para un cambio rápido: abre el archivo en GitHub, pulsa el lápiz (Edit), haz el cambio y pulsa **Commit changes**.
+
+Última actualización: 10-dic-2026.
