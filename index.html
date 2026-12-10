@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fasor · Tableros para minería</title>
+<meta name="claude:search" content="Fasor es un cotizador web de tableros eléctricos para minería, en especial tableros de variadores de frecuencia y de lavadores de gases. Un asistente pregunta por las piezas más caras (variador, marca, armónicos, filtros, gabinete, PLC e instrumentos), dibuja el tablero en vivo, calcula el precio en dólares y arma una propuesta con logo. Incluye tabla de precios de variadores, manual y diccionario.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2300C8FF%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230A4BFF%22/%3E%3C/linearGradient%3E%3Cfilter%20id%3D%22gl%22%20x%3D%22-50%25%22%20y%3D%22-50%25%22%20width%3D%22200%25%22%20height%3D%22200%25%22%3E%3CfeGaussianBlur%20stdDeviation%3D%221.4%22%20result%3D%22b%22/%3E%3CfeMerge%3E%3CfeMergeNode%20in%3D%22b%22/%3E%3CfeMergeNode%20in%3D%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23fg%29%22/%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.55%22%3E%3Cpath%20d%3D%22M50.19%2021.5A21%2021%200%200%201%2042.5%2050.19%22/%3E%3Cpath%20d%3D%22M32%2053A21%2021%200%200%201%2011%2032%22/%3E%3Cpath%20d%3D%22M13.81%2021.5A21%2021%200%200%201%2042.5%2013.81%22/%3E%3C/g%3E%3Cpath%20d%3D%22M22%2046V18h15%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M35%2012.5%2043.5%2018%2035%2023.5z%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M35.5%2026%2027%2036.5h6L29.5%2047%2041.5%2033H35L38.5%2026z%22%20fill%3D%22%23FFD21A%22%20stroke%3D%22%23ff5a1a%22%20stroke-width%3D%22.8%22%20stroke-linejoin%3D%22round%22%20filter%3D%22url%28%23gl%29%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de taller precisa; cifras grandes, frases cortas en español técnico
+   IDEA: la hoja del diagrama unifilar y la placa del tablero: la página se arma como un tablero
+   PICTURE: el unifilar que se dibuja en vivo con cada bloque, barra de cobre naranja, motores colgando
+   COLOUR and TYPE: gris gabinete RAL 7035, grafito, naranja RAL 2004; Barlow Condensed + Barlow
+   LAYOUT: entrada a la izquierda, unifilar y precio a la derecha; abajo materiales, cascada, referencias, propuesta */
+:root{color-scheme:light dark;--cab:light-dark(#cfd2cd,#3a3e44);--plate:light-dark(#eef0ec,#2a2e33);--duct:light-dark(#b9bcb6,#50555c);--bg:light-dark(#f2f5f9,#0b1220);--pan:light-dark(#ffffff,#121b2b);--ink:light-dark(#0f1b2d,#e8eef7);--mute:light-dark(#5b6676,#9aa8bb);--line:light-dark(#dde3ea,#24324a);--or:light-dark(#0a5cf0,#3fa9ff);--cu:light-dark(#c0601c,#f0873e);--gr:#0b1a33;--ok:light-dark(#2f6b3c,#7fc48f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,3.4vw,42px);font-weight:700;letter-spacing:-.02em}h2{font-size:clamp(22px,2.4vw,30px);letter-spacing:-.01em;font-weight:700;margin-bottom:6px}h3{font-size:22px;font-weight:600}
+.band{padding:clamp(24px,3.5vw,52px) max(4vw,16px)}.in{max-width:1240px;margin:0 auto}
+.top{background:var(--gr);color:#f2f1ec;padding:14px max(4vw,16px)}.top .in{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.top b{font:700 24px/1 "Inter Tight";letter-spacing:3px;display:block}.brand{display:grid;gap:3px}.brand small{font-size:12px;letter-spacing:1px;text-transform:none}.top small{color:#b9bdc1;font-size:14px}@media(max-width:600px){#saved{display:none}}.top .sp{flex:1}
+.lede{color:var(--mute);max-width:66ch;margin:8px 0 0}
+.work{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:22px;align-items:start}
+.card{background:var(--pan);border:1px solid var(--line);border-radius:10px;padding:18px}
+.tabs{display:flex;gap:4px;background:var(--bg);border-radius:9px;padding:4px;margin-bottom:14px}
+.tabs button{flex:1;min-height:44px;border:0;border-radius:7px;background:none;color:var(--mute);font:600 15px Inter;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--pan);color:var(--ink);box-shadow:0 1px 3px #0002}
+button,.btn{font:600 15px Inter;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--pan);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+button.pri{background:var(--or);border-color:var(--or);color:#fff}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+input,select,textarea{font:16px Inter;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px 10px;min-height:44px;width:100%}
+textarea{min-height:120px;resize:vertical}label{font-size:14px;color:var(--mute);display:block}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;transition:border-color .2s}
+.drop.hov{border-color:var(--or)}.drop svg{width:52px;height:52px;color:var(--or)}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.thumbs img{height:84px;border-radius:6px;border:1px solid var(--line)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chip{min-height:36px;font-weight:500;font-size:14px;padding:0 12px;border-radius:99px}
+.pal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pal button{justify-content:flex-start;font-weight:500}
+.pal button i{font-style:normal;color:var(--or);font-weight:700}
+.msg{font-size:14px;color:var(--mute);margin-top:10px;min-height:1.4em}.msg.err{color:var(--or)}
+.notes{margin:10px 0 0;padding-left:18px;font-size:14px;color:var(--mute)}
+.blk{border-top:1px solid var(--line);padding:12px 0}.blk:first-child{border-top:0}
+.bh{display:flex;gap:8px;align-items:center}.bh .tag{flex:none;font:600 13px Inter;background:var(--ink);border-radius:5px;padding:3px 7px;white-space:nowrap}
+:root .bh .tag{color:var(--pan)}.bh input{font-weight:600}.bh button{min-width:44px;padding:0}
+.bf{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin-top:8px}.bf label{font-size:13px}
+.chk{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--ink);min-height:44px}.chk input{width:20px;min-height:20px}
+.calc{font-size:13px;color:var(--mute);margin-top:4px}
+.stage{position:sticky;top:12px;display:grid;gap:14px}
+.fig{position:relative;min-height:380px;background:var(--pan);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+
+.total{background:var(--or);color:#fff;border-radius:10px;padding:18px 20px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:end}
+.total .num{font-size:clamp(36px,4.6vw,54px);font-weight:700;white-space:nowrap}.total small{font-size:15px;opacity:.92}
+.total .k{text-align:right;font-size:15px;line-height:1.5}.total .k b{font:600 20px "Inter Tight";white-space:nowrap}
+.mix{display:flex;height:14px;border-radius:7px;overflow:hidden;grid-column:1/-1;background:#fff3}.mix span{display:block;height:100%}
+.leg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:600;color:var(--mute);text-align:left;font-size:13px;border-bottom:2px solid var(--ink);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:6px;vertical-align:middle}td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.gh td{font:600 17px "Inter Tight";padding-top:16px;border-bottom:1px solid var(--ink)}
+td input{min-height:36px;padding:4px 6px;text-align:right;width:84px;background:transparent}td input.ed{border-color:var(--or);color:var(--or)}
+.src{font-size:13px;color:var(--mute)}.est{color:var(--or);font-weight:600}
+.scroll{overflow-x:auto}
+.casc td{padding:8px 6px}.casc tr.st td{font-weight:600;border-bottom:2px solid var(--ink)}.casc tr.big td{font:700 22px "Inter Tight";border:0}
+.casc input{width:70px}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.refs .r{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:2px 10px;margin:9px 0;font-size:14px}
+.refs .bar{grid-column:1/-1;height:8px;background:var(--line);border-radius:4px}.refs .bar span{display:block;height:100%;background:var(--mute);border-radius:4px}
+.refs .me{font-weight:600;color:var(--or)}.refs .me .bar span{background:var(--or)}
+.dark{background:linear-gradient(160deg,#0b1a33,#0d2a5c);color:#eaf1fb}.dark .lede{color:#b5c3d8}
+.paper{background:#fff;color:#1c1f23;border-radius:6px;padding:clamp(18px,3vw,36px);margin-top:18px;max-width:860px;box-shadow:0 10px 30px #0006}
+.paper table{font-size:14px}.paper th{color:#555;border-color:#1c1f23}.paper td{border-color:#ddd}
+.plogo{display:flex;gap:12px;align-items:center}.plogo h3{letter-spacing:3px;font-size:30px}.paper .hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:3px solid #0A6CFF;padding-bottom:12px;margin-bottom:14px}
+.paper h3{font-size:24px}.paper .tot td{font-weight:700;border-bottom:0}
+.sup{columns:2 320px;gap:32px;font-size:15px;color:var(--mute)}.sup li{margin-bottom:8px;break-inside:avoid}
+.srch{position:relative}.res{max-height:300px;overflow:auto;margin-top:8px}.res div{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.res button{min-height:36px;padding:0 12px}
+.steps{display:flex;gap:4px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}.stp{min-height:36px;padding:0 10px;font-size:14px;border-radius:99px;flex:none}.stp i{font-style:normal;font-weight:700;margin-right:3px}.stp.on{background:var(--ink);color:var(--pan);border-color:var(--ink)}.stp.ok{border-color:var(--or)}
+.hint{color:var(--mute);font-size:15px;margin:4px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.tile{flex-direction:column;align-items:flex-start;text-align:left;padding:12px;min-height:118px;justify-content:flex-start;gap:4px}.tile svg{color:var(--or)}.tile b{font-size:16px;line-height:1.2}.tile span{font-weight:400;font-size:13px;color:var(--mute);line-height:1.3}
+.vtab td,.vtab th{text-align:right;white-space:nowrap}.vtab td:first-child,.vtab th:first-child{text-align:left}.vtab td[data-vh]{cursor:pointer}.vtab td[data-vh]:hover{background:color-mix(in srgb,var(--or) 18%,transparent)}.vtab td.lo{color:#2f9e5b;font-weight:700}.vtab th small{display:block;font-weight:400;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--or);color:#fff;border-color:var(--or)}
+.tile em{font-style:normal;font-size:12px;font-weight:700;color:var(--or);margin-top:auto}.wsub{color:var(--mute);font-size:14px;margin:-4px 0 12px}.top5{list-style:none;padding:0;margin:8px 0;display:grid;gap:8px}.top5 li{position:relative;padding:8px 10px;border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;justify-content:space-between;gap:10px;font-size:14px}.top5 li i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--or) 16%,transparent);z-index:0}.top5 li span,.top5 li b{position:relative;z-index:1}
+.tile.on{border:2px solid var(--or);background:color-mix(in srgb,var(--or) 12%,var(--pan))}
+.loads{display:grid;gap:8px}.ld{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.ld.on{border:2px solid var(--or)}.lh{display:flex;align-items:center;gap:10px}.lh svg{color:var(--or);flex:none}.lh b{flex:1;font-weight:600;line-height:1.2}
+.ctr{display:flex;align-items:center;gap:6px;flex:none}.ctr button{width:44px;padding:0;font-size:22px}.ctr output{min-width:2ch;text-align:center;font:700 22px "Inter Tight"}
+.szs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}.chip.on{background:var(--ink);color:var(--pan);border-color:var(--ink)}.chip small{opacity:.75;font-weight:400;font-size:12px}
+.kn{display:flex;align-items:center;gap:6px;font-size:13px}.kn input{width:80px;min-height:36px}
+.nav{justify-content:space-between}
+.vt{display:flex;gap:4px}.vt button{min-height:36px;font-size:14px}.vt button[aria-pressed=true]{background:var(--ink);color:var(--pan);border-color:var(--ink)}
+.estc{font-size:12px;font-weight:600;color:var(--or);border:1px solid var(--or);border-radius:99px;padding:1px 7px;white-space:nowrap;flex:none}
+.why{font-size:13px;color:var(--mute);margin-top:4px}
+@keyframes bump{40%{transform:scale(1.025)}}.total.bump{animation:bump .45s ease-out}
+.mbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--or);color:#fff;padding:8px max(4vw,16px);align-items:center;justify-content:space-between;gap:10px;box-shadow:0 -4px 14px #0003}.mbar b{font:700 26px "Inter Tight";white-space:nowrap}.mbar button{background:#fff;color:#1c1f23;border:0}
+@media (prefers-reduced-motion:reduce){.total.bump{animation:none}}
+.man{background:var(--pan);border-block:1px solid var(--line)}.mnav{display:flex;gap:8px;margin:14px 0 22px}.mnav a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:8px 14px;font-weight:600;font-size:14px}.mnav a:hover{border-color:var(--or)}
+.mgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}.fig2 svg{width:100%;height:auto;aspect-ratio:420/470;max-height:520px;display:block}
+#anat .pt,#anat .mk{transition:opacity .25s}#anat.hl .pt:not(.on),#anat.hl .mk:not(.on){opacity:.22}
+.parts{list-style:none;padding:0;margin:0;display:grid;gap:6px;counter-reset:pp}.parts li{counter-increment:pp}.parts button{width:100%;justify-content:flex-start;text-align:left;font-weight:400;padding:10px 12px;gap:10px;line-height:1.35;min-height:52px}
+.parts button::before{content:counter(pp);flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--pan);display:grid;place-items:center;font:700 14px Inter}.parts button.on{border-color:var(--or);background:color-mix(in srgb,var(--or) 10%,var(--pan))}
+.msub{margin:40px 0 14px;font-size:28px}
+.steps4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.st{border-top:4px solid var(--or);background:var(--bg);border-radius:0 0 10px 10px;padding:14px}.st .n{font:700 44px/1 "Inter Tight";color:var(--or)}.st b{display:block;font-size:19px;margin-top:4px}.st p{margin:6px 0 0;font-size:15px;color:var(--mute)}
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.cards3 .card{background:var(--bg);display:flex;flex-direction:column;gap:6px}.cards3 b{font-size:19px}.cards3 p{margin:0;flex:1;font-size:15px;color:var(--mute)}.cards3 button{align-self:flex-start}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 24px}.read>div{border-left:3px solid var(--or);padding-left:12px}.read p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.gls{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px}.gl{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg)}.gl b{display:block}.gl p{margin:4px 0 0;font-size:14px;color:var(--mute)}.gl i{font-style:normal;font-size:13px;color:var(--or);font-weight:600}
+.faq details{border-bottom:1px solid var(--line);padding:6px 0}.faq summary{cursor:pointer;font-weight:600;font-size:17px;min-height:44px;display:flex;align-items:center}.faq p,.faq ul{color:var(--mute);margin:4px 0 12px;max-width:75ch}
+.top a.mlink{color:#fff;font-weight:600;text-decoration:none;border:1px solid #ffffff55;border-radius:8px;padding:8px 14px}.top a.mlink:hover{border-color:#3fa9ff}
+@media(max-width:900px){.mgrid{grid-template-columns:minmax(0,1fr)}.fig2 svg{max-height:420px}.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}.cards3,.read{grid-template-columns:minmax(0,1fr)}}
+.qk{background:radial-gradient(1200px 500px at 85% -10%,color-mix(in srgb,var(--or) 14%,transparent),transparent),var(--bg);min-height:calc(100vh - 140px)}
+.qhead h1{font-size:clamp(28px,3.4vw,40px)}
+.qgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:28px;margin-top:26px;align-items:start}
+.qsteps{display:grid;gap:12px}
+.qq{background:var(--pan);border:1px solid var(--line);border-radius:16px;transition:box-shadow .25s,border-color .25s}
+.qq.open{border-color:color-mix(in srgb,var(--or) 45%,var(--line));box-shadow:0 14px 34px #0a5cf01f}
+.qh{width:100%;border:0;background:none;min-height:64px;padding:0 18px;justify-content:flex-start;gap:14px;border-radius:16px;font:600 17px Inter;text-align:left}
+.qh:hover{border:0!important}
+.qh i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.qq.done .qh i{background:#1f9d55}
+.qh span{flex:1}.qh em{font-style:normal;font-weight:500;font-size:14px;color:var(--mute);white-space:nowrap}.qq.done .qh em{color:var(--or);font-weight:600}
+.qh svg{transition:transform .3s;color:var(--mute);flex:none}.qq.open .qh svg{transform:rotate(180deg)}
+.qbody{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}.qq.open .qbody{grid-template-rows:1fr}.qbody>.qt{overflow:hidden;padding:0 18px}.qq.open .qbody>.qt{padding-bottom:18px}
+.qt{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.qo{position:relative;overflow:hidden;flex-direction:column;align-items:flex-start;text-align:left;padding:14px;min-height:104px;gap:6px;background:var(--bg);border-radius:14px;transition:transform .2s,box-shadow .2s,border-color .2s}
+.qo::after{content:"";position:absolute;inset:0;background:radial-gradient(180px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--or) 18%,transparent),transparent 70%);opacity:0;transition:opacity .2s;pointer-events:none}
+.qo:hover{transform:translateY(-3px);box-shadow:0 10px 22px #0f1b2d1f}.qo:hover::after{opacity:1}
+.qo svg{color:var(--or);transition:transform .3s}.qo:hover svg{transform:scale(1.15) rotate(-4deg)}
+.qo b{font-size:16px}.qo small{font-size:13px;color:var(--mute);font-weight:400;line-height:1.35;max-height:0;opacity:0;transition:max-height .25s,opacity .25s}
+.qo:hover small,.qo:focus-visible small,.qo.on small{max-height:40px;opacity:1}
+@media(hover:none){.qo small{max-height:40px;opacity:1}}
+.qo.on{border:2px solid var(--or);background:color-mix(in srgb,var(--or) 10%,var(--pan))}
+.qb{font:700 22px "Inter Tight";color:var(--or)}
+.qres{position:sticky;top:12px;background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 14px 38px #0f1b2d17}
+.qres .big{font:700 clamp(40px,5vw,58px)/1 "Inter Tight";letter-spacing:-.02em;margin:8px 0 6px;animation:pop .4s ease-out}
+@keyframes pop{from{opacity:.3;transform:translateY(6px)}}
+.qres .sm{color:var(--mute);font-size:14px}
+.qres ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}.qres li{display:flex;gap:10px;font-size:15px}.qres li::before{content:"✓";color:#1f9d55;font-weight:700}
+.qres .row button{flex:1}
+.qempty{text-align:center;padding:18px 6px;color:var(--mute);display:grid;justify-items:center;gap:6px}.qempty b{font-size:18px;color:var(--ink)}
+.ring{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--or) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;margin-bottom:8px;transition:background .4s}.ring span{width:66px;height:66px;border-radius:50%;background:var(--pan);display:grid;place-items:center;font:700 20px "Inter Tight";color:var(--ink)}
+.stabs{display:none;gap:4px;background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:4px}
+.stabs button{min-height:38px;border:0;background:none;color:#c9d6ea;font-size:15px;padding:0 16px;border-radius:9px}
+.stabs button:hover{color:#fff;background:#ffffff14}
+.stabs button[aria-selected=true]{background:#fff;color:#0b1a33}
+body.simple .stabs{display:inline-flex}
+body.simple [data-p2]:not(.act){display:none}
+body:not(.simple) .simple-only{display:none!important}
+.mode{display:inline-flex;background:none;border:0;padding:0}.mode button{min-height:34px;border:1px solid #ffffff2a;background:none;color:#c9d6ea;font-size:13px;padding:0 12px;border-radius:8px}
+body.simple .mode [data-mode=simple],body:not(.simple) .mode [data-mode=adv]{display:none}
+.howg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+.hw{position:relative;overflow:hidden;background:var(--pan);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:210px;transition:transform .25s,box-shadow .25s}
+.hw::after{content:"";position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--or) 14%,transparent),transparent 70%);opacity:0;transition:opacity .25s;pointer-events:none}
+.hw:hover{transform:translateY(-4px);box-shadow:0 16px 34px #0f1b2d1f}.hw:hover::after{opacity:1}
+.hw .n{font:700 46px/1 "Inter Tight";color:var(--or)}.hw b{display:block;font-size:19px;margin:10px 0 6px}.hw p{margin:0;color:var(--mute);font-size:15px}
+.hw .more{max-height:0;opacity:0;overflow:hidden;transition:max-height .3s,opacity .3s;font-size:14px;color:var(--ink);margin-top:10px}.hw:hover .more,.hw:focus-within .more{max-height:140px;opacity:1}
+@media(hover:none){.hw .more{max-height:140px;opacity:1}}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}.sizes div{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px}.sizes b{font:700 24px "Inter Tight";color:var(--or);display:block}.sizes span{font-size:14px;color:var(--mute)}
+.faq2{max-width:760px;margin-top:10px}.faq2 details{border-bottom:1px solid var(--line);padding:4px 0}.faq2 summary{cursor:pointer;font-weight:600;min-height:48px;display:flex;align-items:center}.faq2 p{color:var(--mute);margin:0 0 12px}
+@media(max-width:900px){.qgrid,.howg{grid-template-columns:minmax(0,1fr)}.qres{position:static}.sizes{grid-template-columns:repeat(2,minmax(0,1fr))}.stabs{order:5;width:100%}.stabs button{flex:1;padding:0 6px}}
+body.simple .adv{display:none!important}body.simple .mbar{display:none}body.simple{padding-bottom:0}
+.foot{background:#0b1a33;color:#b5c3d8;font-size:14px;padding:24px max(4vw,16px)}.foot .in{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}.foot b{color:#fff;letter-spacing:3px;font:700 18px "Inter Tight"}
+/* estilo corporativo */
+.card{border-radius:14px;box-shadow:0 1px 2px #0f1b2d0d,0 8px 24px #0f1b2d0a}
+.top{background:linear-gradient(90deg,#0b1a33,#0d2a5c);border-bottom:1px solid #ffffff14}
+.total{background:linear-gradient(135deg,#0a4bff,#00a3ff);box-shadow:0 12px 30px #0a4bff40;border-radius:14px}
+.mbar{background:linear-gradient(90deg,#0a4bff,#00a3ff)}
+button,.btn{border-radius:10px;transition:background .15s,border-color .15s,box-shadow .15s}button:hover:not(:disabled){border-color:var(--or)}button.pri:hover:not(:disabled){box-shadow:0 6px 16px #0a5cf040}
+.tabs{border:1px solid var(--line);border-radius:12px}
+.fig{border-radius:14px}
+th{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
+.foot{background:#0b1a33;color:#b5c3d8;font-size:14px;padding:28px max(4vw,16px)}.foot .in{display:flex;gap:16px;align-items:center;flex-wrap:wrap;justify-content:space-between}.foot b{color:#fff;letter-spacing:3px;font:700 18px "Inter Tight"}
+.hide{display:none!important}
+@keyframes drop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.nw{animation:drop .5s ease-out both}
+@media (prefers-reduced-motion:reduce){.nw{animation:none}}
+@media(max-width:900px){.work,.two{grid-template-columns:minmax(0,1fr)}.stage{position:static}.mbar{display:flex}body{padding-bottom:64px}}
+@media(max-width:600px){table{font-size:13px}.g3{grid-template-columns:repeat(2,minmax(0,1fr))}.total .k{text-align:left}.total{grid-template-columns:minmax(0,1fr)}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('table.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header class="top"><div class="in">
+<svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C8FF"/><stop offset="1" stop-color="#0A4BFF"/></linearGradient>
+<filter id="gl1" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="64" height="64" rx="15" fill="url(#fg1)"/>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M50.19 21.5A21 21 0 0 1 42.5 50.19"/><path d="M32 53A21 21 0 0 1 11 32"/><path d="M13.81 21.5A21 21 0 0 1 42.5 13.81"/></g>
+<path d="M22 46V18h15" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 12.5 43.5 18 35 23.5z" fill="#fff"/>
+<path d="M35.5 26 27 36.5h6L29.5 47 41.5 33H35L38.5 26z" fill="#FFD21A" stroke="#ff5a1a" stroke-width=".8" stroke-linejoin="round" filter="url(#gl1)"/></svg><span class="brand"><b>FASOR</b><small style="color:#2f8cff">Tableros eléctricos para minería</small></span><span class="sp"></span>
+<nav class="stabs" role="tablist" aria-label="Secciones"><button role="tab" data-stab="quick">Cotizar</button><button role="tab" data-stab="paperSec">Mi propuesta</button><button role="tab" data-stab="howSec">Cómo usar</button></nav><small id="saved" class="adv"></small><span class="mode"><button data-mode="simple">Modo simple</button><button data-mode="adv">Modo técnico</button></span><a class="mlink adv" href="#vtSec">Precios de variadores</a><a class="mlink adv" href="#manual">Cómo se usa</a>
+</div></header>
+
+<section class="band qk" id="quick" data-p2><div class="in">
+<div class="qhead"><h1>Cotiza tu tablero en 3 clics</h1><p class="lede">Pasa el cursor (o toca) cada pregunta y elige. El precio aparece al instante.</p></div>
+<div class="qgrid"><div class="qsteps" id="qs"></div><aside class="qres" id="qr" aria-live="polite"></aside></div>
+</div></section>
+<section class="band simple-only" id="howSec" data-p2><div class="in">
+<h1>Cómo usar Fasor</h1><p class="lede">Tres pasos, sin saber de electricidad. Pasa el cursor o toca cada tarjeta para ver más.</p>
+<div class="howg">
+<div class="hw" tabindex="0"><div class="n">1</div><b>Elige el equipo</b><p>¿Qué máquina va a manejar el tablero?</p><div class="more">Bomba si mueve agua o relaves. Ventilador si da aire a la mina. Faja o chancadora si transporta o tritura mineral. Winche si sube y baja carga. Lavador de gases si limpia humos.</div></div>
+<div class="hw" tabindex="0"><div class="n">2</div><b>Elige tamaño y lugar</b><p>Un aproximado basta; luego un técnico lo confirma.</p><div class="more">Si no sabes el tamaño, elige Mediano. Para el lugar: Costa (Lima), Sierra (unos 3 000 m) o Mina en altura (4 000 m o más). En altura el equipo se refuerza y cuesta un poco más.</div></div>
+<div class="hw" tabindex="0"><div class="n">3</div><b>Descarga tu propuesta</b><p>Lista con logo, precio e IGV.</p><div class="more">Abre la pestaña Mi propuesta, escribe el nombre del cliente si quieres y pulsa Descargar o Copiar texto para pegarla en un correo.</div></div>
+</div>
+<h3 style="margin-top:36px">¿Qué tamaño elijo?</h3>
+<div class="sizes"><div><b>S</b><span>Pequeño: bomba de pozo o equipo de taller</span></div><div><b>M</b><span>Mediano: lo más común en planta</span></div><div><b>L</b><span>Grande: planta concentradora</span></div><div><b>XL</b><span>Muy grande: equipo principal de la mina</span></div></div>
+<h3 style="margin-top:36px">Preguntas frecuentes</h3>
+<div class="faq2">
+<details><summary>¿El precio es final?</summary><p>Es un precio referencial en dólares sin IGV. Un técnico de Fasor lo confirma antes de la orden de compra.</p></details>
+<details><summary>¿Cuánto demora la entrega?</summary><p>Entre 3 y 5 semanas desde la orden de compra y la aprobación de planos.</p></details>
+<details><summary>¿Y si necesito algo más específico?</summary><p>Usa el botón Modo técnico, arriba a la derecha: ahí se ajustan marca, filtros, instrumentos y cada pieza.</p></details>
+</div>
+<div class="row" style="margin-top:24px"><button class="pri" data-stab="quick">Empezar a cotizar</button></div>
+</div></section>
+<section class="adv band" style="padding-bottom:0"><div class="in">
+<h1 id="detTop">Cotiza tableros de variadores y lavadores de gases para minería</h1>
+<p class="lede">Responde preguntas sobre las piezas que más pesan en el precio: variador, armónicos, filtros, gabinete, PLC e instrumentos. También puedes subir el plano unifilar o describirlo. ¿Primera vez? Lee el <a href="#manual" style="color:var(--or);font-weight:600">manual de 5 minutos</a>.</p>
+
+<div class="work">
+<div>
+<div class="card" id="start">
+<div class="tabs" role="tablist">
+<button role="tab" data-tab="wz" aria-selected="true">Guíame</button>
+<button role="tab" data-tab="up" aria-selected="false">Subir plano</button>
+<button role="tab" data-tab="tx" aria-selected="false">Describir</button>
+<button role="tab" data-tab="mk" aria-selected="false">Armar</button>
+</div>
+<div data-pane="wz"><div id="wz"></div></div>
+<div data-pane="up" class="hide">
+<label class="drop" id="drop" for="file">
+<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M24 6v26M14 16 24 6l10 10"/><path d="M8 30v10h32V30"/></svg>
+<div><b>Arrastra aquí el plano unifilar</b></div><div class="src">Imagen (PNG, JPG) o PDF · se leen hasta 4 páginas</div>
+</label>
+<input type="file" id="file" accept="image/png,image/jpeg,image/webp,application/pdf" multiple class="hide">
+<div class="thumbs" id="thumbs"></div>
+<label for="upnote" style="margin-top:12px">Indicaciones (opcional)</label>
+<input id="upnote" placeholder="Ej.: 4 500 msnm, gabinete inox, marca Siemens en PLC">
+<div class="row"><button class="pri" id="readBtn" disabled>Leer plano y cotizar</button><button id="stopBtn" class="hide">Detener</button></div>
+<div class="msg" id="upMsg"></div>
+</div>
+<div data-pane="tx" class="hide">
+<label for="desc">Describe el tablero como se lo dirías a un colega</label>
+<textarea id="desc" placeholder="Tablero de bombeo 440 V a 3 800 msnm: 2 bombas de 30 HP con variador, 1 agitador de 10 HP arranque directo, PLC Siemens con HMI, 16 entradas y 10 salidas, supresor y medidor Modbus."></textarea>
+<div class="chips" id="ex"></div>
+<div class="row"><button class="pri" id="txBtn">Cotizar descripción</button><button id="micBtn" class="hide" aria-pressed="false">Dictar por voz</button><button id="locBtn">Lector rápido sin IA</button></div>
+<div class="msg" id="txMsg"></div>
+</div>
+<div data-pane="mk" class="hide">
+<div class="pal" id="pal"></div>
+<div class="srch" style="margin-top:14px">
+<label for="q">Agregar ítem del catálogo ABB 2026 (36 800 códigos) o de tus precios base</label>
+<input id="q" placeholder="Ej.: XT4N 250, AF65, PSTX105, OVR T2…">
+<div class="msg" id="qMsg"></div>
+<div class="res" id="res"></div>
+</div>
+</div>
+<ul class="notes" id="aiNotes"></ul>
+</div>
+
+<div class="card" style="margin-top:16px">
+<div class="bh" style="justify-content:space-between"><h3>Datos del tablero</h3></div>
+<div class="g2" style="margin-top:10px">
+<div><label for="m_nombre">Tablero</label><input id="m_nombre" data-m="nombre"></div>
+<div><label for="m_cliente">Cliente</label><input id="m_cliente" data-m="cliente" placeholder="Nombre del cliente"></div>
+</div>
+<div class="g3" style="margin-top:10px">
+<div><label for="m_V">Tensión</label><select id="m_V" data-m="V"><option>220</option><option>380</option><option selected>440</option><option>460</option><option>480</option></select></div>
+<div><label for="m_alt">Altitud msnm</label><input id="m_alt" data-m="alt" type="number" min="0" step="100" inputmode="numeric"></div>
+<div><label for="m_env">Envolvente</label><select id="m_env" data-m="env"><option>IP54</option><option selected>IP55</option><option value="INOX">Inox NEMA 4X</option></select></div>
+</div>
+<div class="g2" style="margin-top:10px">
+<div><label for="m_clima">Climatización</label><select id="m_clima" data-m="clima"><option value="vent">Ventilación forzada</option><option value="heat">Ventilación y calefactor</option><option value="ac">Aire acondicionado</option><option value="acheat">Aire y calefactor</option></select></div>
+<div><label for="m_linea">Protección y maniobra</label><select id="m_linea" data-m="linea"><option value="ABB">ABB (premium)</option><option value="ECO">Económica</option></select></div>
+</div><div class="g2" style="margin-top:10px"><div><label for="m_cot">N° de cotización</label><input id="m_cot" data-m="cot"></div><div><label for="m_val">Validez de la oferta (días)</label><input id="m_val" data-m="val" type="number" min="1" placeholder="15"></div>
+</div>
+</div>
+
+<div class="card" style="margin-top:16px">
+<div class="bh" style="justify-content:space-between"><h3>Bloques del tablero</h3><span><button id="undoBtn" title="Deshacer (Ctrl+Z)">↶ Deshacer</button> <button id="clrBtn">Vaciar</button></span></div>
+<div id="blocks"></div>
+</div>
+</div>
+
+<div class="stage">
+<div class="vt" role="group" aria-label="Vista"><button data-view="front" aria-pressed="true">Así se verá el tablero</button><button data-view="sld" aria-pressed="false">Diagrama unifilar</button></div>
+<div class="fig" id="fig"><svg id="front" role="img" aria-label="Vista frontal del tablero con sus equipos"></svg><svg id="sld" class="hide" role="img" aria-label="Diagrama unifilar del tablero"></svg></div><div class="src" id="cap" style="margin-top:-6px"></div>
+<div class="total" aria-live="polite">
+<div><small>Precio de venta sin IGV</small><div class="num" id="tUSD">US$ 0</div></div>
+<div class="k"><div>Con IGV <b id="tIGV"></b></div><div>En soles <b id="tPEN"></b></div><div>Costo directo <b id="tCost"></b></div></div>
+<div class="mix" id="bar"></div><div class="leg" id="leg"></div>
+</div>
+<div class="src" id="exNote"></div>
+</div>
+</div>
+</div></section>
+
+<section class="adv band" id="bomSec"><div class="in">
+<div class="bh" style="justify-content:space-between;flex-wrap:wrap"><h2>Lista de materiales</h2><span><button id="rstOv">Restablecer precios editados</button> <button id="csvBtn" class="hide">Descargar CSV</button></span></div>
+<p class="lede">Cantidad y costo unitario se pueden editar; lo editado queda en naranja. <span class="est">≈</span> marca precios estimados sin cotización directa.</p>
+<div class="scroll" style="margin-top:12px"><table class="stack" id="bom"></table></div>
+</div></section>
+
+<section class="adv band" style="padding-top:0"><div class="in two">
+<div class="card"><h2>Cómo se llega al precio</h2><p class="lede">Método de cotización Fasor. Los porcentajes se pueden cambiar.</p>
+<div class="scroll"><table class="casc" id="casc"></table></div>
+<div class="g3" style="margin-top:14px">
+<div><label for="p_tc">TC S/ por US$</label><input id="p_tc" data-p="tc" type="number" step="0.01"></div>
+<div><label for="p_tecs">Técnicos</label><input id="p_tecs" data-p="tecs" type="number" min="1"></div>
+<div><label for="p_dias">Días de armado</label><input id="p_dias" data-p="dias" type="number" min="0" placeholder="auto"></div>
+<div><label for="p_tecDia">S/ por técnico-día</label><input id="p_tecDia" data-p="tecDia" type="number"></div>
+<div><label for="p_hIng">US$/h programación</label><input id="p_hIng" data-p="hIng" type="number"></div>
+<div><label for="p_dscto">Descuento final %</label><input id="p_dscto" data-p="dscto" type="number" min="0" max="50"></div>
+</div>
+</div>
+<div class="card refs"><h2>Frente a tableros reales</h2><p class="lede">Tu cotización junto a precios de tableros completos del mercado peruano 2025–2026, sin nombres de clientes.</p><div id="refs"></div></div>
+</div></section>
+
+<section class="adv band" id="vtSec"><div class="in">
+<div class="bh" style="justify-content:space-between;flex-wrap:wrap"><h2>Tabla de precios de variadores</h2><span class="seg" role="group" aria-label="Servicio"><button data-vtd="n" aria-pressed="true">Servicio normal</button> <button data-vtd="h" aria-pressed="false">Servicio pesado</button></span></div>
+<p class="lede">Costo neto estimado en Perú, US$ sin IGV, 380–480 V, a nivel del mar. Tabulación Fasor 2026: precios de calle de EE. UU. y Europa (dic. 2026) × 0.70, calibrada con compras reales. Toca una celda para usar ese variador en tu cotización.</p>
+<div class="scroll" style="margin-top:12px"><table class="vtab" id="vt"></table></div>
+<h3 style="margin-top:22px">Accesorios que suben el precio</h3>
+<div class="scroll"><table class="vtab" id="vta"></table></div>
+<p class="hint">Servicio pesado = un tamaño más (×1.33 de potencia). Sobre 1 000 msnm el equipo se sobredimensiona 1 % por cada 100 m. Confirma con el proveedor antes de enviar una oferta mayor a US$ 20 000.</p>
+</div></section>
+
+<section class="band dark" id="paperSec" data-p2><div class="in">
+<h2>Propuesta lista para enviar</h2>
+<p class="lede">Resumen formal con partidas y condiciones habituales. Cópialo a tu correo o descárgalo.</p>
+<div class="row"><button class="pri" id="cpBtn">Copiar texto</button><button id="dlBtn" class="hide">Descargar propuesta (.html)</button><span class="msg" id="cpMsg" style="margin:0"></span></div>
+<div class="paper" id="paper"></div>
+</div></section>
+
+<section class="adv band man" id="manual"><div class="in">
+<h2>Manual en 5 minutos</h2>
+<p class="lede">Para quien nunca armó un tablero. Primero entiende qué hay dentro de uno, luego cotiza en cuatro pasos y aprende a leer el resultado.</p>
+<nav class="scroll mnav" aria-label="Secciones del manual"><a href="#m-que">Qué es un tablero</a><a href="#m-pasos">Cotizar en 4 pasos</a><a href="#m-otras">Otras formas</a><a href="#m-leer">Leer el resultado</a><a href="#m-dic">Diccionario</a><a href="#m-reglas">Reglas de oro</a></nav>
+
+<div class="mgrid" id="m-que">
+<div class="anat fig2"><svg id="anat" viewBox="0 0 420 470" role="img" aria-label="Partes de un tablero eléctrico, vista frontal con la puerta abierta">
+<rect x="18" y="8" width="384" height="454" rx="12" fill="var(--cab)" stroke="var(--line)" stroke-width="2"/>
+<rect x="38" y="30" width="344" height="372" rx="4" fill="var(--plate)"/>
+<g class="pt" data-p="6"><rect x="48" y="218" width="324" height="12" rx="2" fill="var(--duct)"/><rect x="48" y="312" width="324" height="12" rx="2" fill="var(--duct)"/><rect x="48" y="40" width="10" height="350" rx="2" fill="var(--duct)"/><rect x="362" y="40" width="10" height="350" rx="2" fill="var(--duct)"/></g>
+<g class="pt" data-p="1"><rect x="70" y="50" width="62" height="88" rx="4" fill="#2b2f34"/><rect x="91" y="80" width="20" height="26" rx="2" fill="#e9e9e4"/></g>
+<g class="pt" data-p="2"><path d="M144 62H350M144 76H350M144 90H350" stroke="var(--cu)" stroke-width="7" stroke-linecap="round"/></g>
+<g class="pt" data-p="3"><rect x="148" y="116" width="24" height="44" rx="2" fill="#f4f4f1" stroke="#9aa0a6"/><rect x="154" y="130" width="12" height="14" fill="#2b2f34"/><rect x="148" y="164" width="24" height="40" rx="2" fill="#d3d5d0" stroke="#8b9197"/><rect x="148" y="164" width="24" height="9" fill="#8b9197"/>
+<rect x="186" y="116" width="24" height="44" rx="2" fill="#f4f4f1" stroke="#9aa0a6"/><rect x="192" y="130" width="12" height="14" fill="#2b2f34"/><rect x="186" y="164" width="24" height="40" rx="2" fill="#d3d5d0" stroke="#8b9197"/><rect x="186" y="164" width="24" height="9" fill="#8b9197"/></g>
+<g class="pt" data-p="4"><rect x="236" y="108" width="62" height="100" rx="5" fill="var(--or)"/><rect x="247" y="120" width="40" height="16" rx="2" fill="#1c1f23"/><rect x="247" y="186" width="40" height="8" rx="2" fill="#ffffff66"/></g>
+<g class="pt" data-p="5"><rect x="70" y="244" width="34" height="56" rx="3" fill="#9aa0a6"/><rect x="112" y="244" width="58" height="56" rx="3" fill="#2f3439"/><circle cx="124" cy="256" r="3" fill="#7fe08f"/><circle cx="136" cy="256" r="3" fill="#7fe08f"/><rect x="174" y="244" width="16" height="56" rx="2" fill="#2f3439"/><rect x="194" y="244" width="16" height="56" rx="2" fill="#2f3439"/></g>
+<g class="pt" data-p="7"><path d="M70 340h282" stroke="#9aa0a6" stroke-width="18" stroke-dasharray="6 2"/><path d="M118 340h6M190 340h6M262 340h6" stroke="var(--or)" stroke-width="18"/></g>
+<g class="pt" data-p="8"><circle cx="80" cy="432" r="8" fill="#3fb45a"/><circle cx="104" cy="432" r="8" fill="#d9500c"/><circle cx="128" cy="432" r="8" fill="#f0c419"/><circle cx="160" cy="432" r="11" fill="#c8102e" stroke="#f0c419" stroke-width="3"/><rect x="290" y="416" width="78" height="34" rx="3" fill="#1c1f23"/><rect x="296" y="421" width="66" height="24" rx="2" fill="#5aa9c9"/></g>
+<g font-family="Inter" font-weight="700" font-size="14" text-anchor="middle" fill="#fff">
+<g class="mk" data-p="1"><circle cx="66" cy="46" r="12" fill="var(--ink)"/><text x="66" y="51" fill="var(--pan)">1</text></g>
+<g class="mk" data-p="2"><circle cx="362" cy="76" r="12" fill="var(--ink)"/><text x="362" y="81" fill="var(--pan)">2</text></g>
+<g class="mk" data-p="3"><circle cx="220" cy="140" r="12" fill="var(--ink)"/><text x="220" y="145" fill="var(--pan)">3</text></g>
+<g class="mk" data-p="4"><circle cx="312" cy="112" r="12" fill="var(--ink)"/><text x="312" y="117" fill="var(--pan)">4</text></g>
+<g class="mk" data-p="5"><circle cx="226" cy="272" r="12" fill="var(--ink)"/><text x="226" y="277" fill="var(--pan)">5</text></g>
+<g class="mk" data-p="6"><circle cx="340" cy="224" r="12" fill="var(--ink)"/><text x="340" y="229" fill="var(--pan)">6</text></g>
+<g class="mk" data-p="7"><circle cx="366" cy="340" r="12" fill="var(--ink)"/><text x="366" y="345" fill="var(--pan)">7</text></g>
+<g class="mk" data-p="8"><circle cx="200" cy="432" r="12" fill="var(--ink)"/><text x="200" y="437" fill="var(--pan)">8</text></g>
+</g></svg></div>
+<div><h3>Qué hay dentro de un tablero</h3>
+<p class="hint">Un tablero recibe la energía de la red, la protege y la reparte hacia cada equipo. Toca una parte para verla en el dibujo.</p>
+<ol class="parts">
+<li><button data-part="1"><span><b>Interruptor general.</b> La llave principal: corta todo y protege si hay un cortocircuito.</span></button></li>
+<li><button data-part="2"><span><b>Barras de cobre.</b> Reparten la corriente a cada salida, como una tubería madre.</span></button></li>
+<li><button data-part="3"><span><b>Arrancadores.</b> Un guardamotor (protección) y un contactor (interruptor que se acciona a distancia) por cada motor.</span></button></li>
+<li><button data-part="4"><span><b>Variador o arrancador suave.</b> Arrancan motores grandes sin golpes; el variador además regula la velocidad.</span></button></li>
+<li><button data-part="5"><span><b>PLC y fuente.</b> La computadora que automatiza: lee sensores y decide cuándo prender cada equipo.</span></button></li>
+<li><button data-part="6"><span><b>Canaletas.</b> Ductos ranurados por donde van ordenados los cables.</span></button></li>
+<li><button data-part="7"><span><b>Borneras.</b> Puntos de conexión donde llegan los cables de campo: motores, sensores, botoneras.</span></button></li>
+<li><button data-part="8"><span><b>Puerta.</b> Pilotos de colores, pulsadores, parada de emergencia y pantalla táctil para el operador.</span></button></li>
+</ol></div>
+</div>
+
+<h3 class="msub" id="m-pasos">Cotizar con Guíame</h3>
+<div class="steps4">
+<div class="st"><span class="n">1</span><b>Tipo</b><p>Variador para bomba, ventilador, faja o winche; lavador de gases; u otro tablero minero.</p></div>
+<div class="st"><span class="n">2</span><b>La pieza más cara</b><p>Potencia del motor y marca del variador, o tamaño del ventilador y bombas del lavador. Cada opción muestra su precio.</p></div>
+<div class="st"><span class="n">3</span><b>Energía y control</b><p>Armónicos, distancia al motor, bypass, frenado; o PLC e instrumentos del lavador. Pueden sumar tanto como el variador.</p></div>
+<div class="st"><span class="n">4</span><b>Lugar</b><p>Altura, ambiente, climatización, tensión y comunicación. En la mina todo se agranda y el gabinete se protege más.</p></div>
+</div>
+<div class="row"><button class="pri" data-tab="wz" data-go="start">Probar ahora con Guíame</button><span class="hint" style="margin:0">Al final verás las cinco piezas que más pesan en tu precio.</span></div>
+
+<h3 class="msub" id="m-otras">Otras tres formas de cotizar</h3>
+<div class="cards3">
+<div class="card"><b>Subir plano</b><p>Si el cliente te mandó un diagrama unifilar (el esquema de una línea que muestra cada interruptor y motor), súbelo en imagen o PDF. El asistente de IA lo lee y arma los bloques. Revisa siempre lo que propone.</p><button data-tab="up" data-go="start">Ir a Subir plano</button></div>
+<div class="card"><b>Describir</b><p>Escribe o dicta como lo dirías por teléfono: “2 bombas de 30 HP con variador, PLC con pantalla, a 3 800 msnm”. Sirve para cotizaciones rápidas desde un correo o una llamada.</p><button data-tab="tx" data-go="start">Ir a Describir</button></div>
+<div class="card"><b>Armar</b><p>Para quien ya sabe qué quiere: agrega bloques uno a uno o busca un código exacto entre los 36 800 de la lista ABB.</p><button data-tab="mk" data-go="start">Ir a Armar</button></div>
+</div>
+
+<h3 class="msub" id="m-leer">Cómo leer el resultado</h3>
+<div class="read">
+<div><b>Precio grande naranja</b><p>Lo que pagaría el cliente, sin IGV. Debajo: con IGV, en soles y el costo directo para Fasor.</p></div>
+<div><b>Barra de colores</b><p>De qué está hecho el precio: materiales, kit de conexión, margen, servicios y utilidad.</p></div>
+<div><b>Lista de materiales</b><p>Cada equipo con modelo, cantidad y costo. Puedes corregir cantidad o costo: lo editado queda en naranja. El ≈ indica precio estimado sin cotización directa.</p></div>
+<div><b>Cómo se llega al precio</b><p>La cascada de cotización de Fasor: costo ÷ 0,70, ingeniería 10 %, mano de obra, imprevistos, gastos generales y utilidad. Los porcentajes se editan ahí mismo.</p></div>
+<div><b>Frente a tus tableros reales</b><p>Tu precio junto a tableros reales de referencia. Si queda muy lejos de uno parecido, revisa potencias y extras.</p></div>
+<div><b>Propuesta</b><p>Texto formal listo para copiar al correo o descargar, con alcance, partidas y condiciones.</p></div>
+</div>
+
+<h3 class="msub" id="m-dic">Diccionario rápido</h3>
+<input id="gq" type="search" placeholder="Busca un término: variador, IP55, contactor…" aria-label="Buscar en el diccionario" style="max-width:420px">
+<div class="gls" id="gls"></div>
+
+<h3 class="msub" id="m-reglas">Reglas de oro</h3>
+<div class="faq">
+<details open><summary>¿Cómo se arranca un motor según su tamaño?</summary><div class="scroll"><table><thead><tr><th>Motor</th><th>Arranque habitual</th><th>Por qué</th></tr></thead><tbody>
+<tr><td>Hasta 10 HP</td><td>Directo</td><td>Simple y barato; el golpe de arranque es pequeño.</td></tr>
+<tr><td>10 a 75 HP, sin regular velocidad</td><td>Estrella-triángulo o arrancador suave</td><td>Reducen la caída de tensión; el suave además evita golpes en tuberías y fajas.</td></tr>
+<tr><td>Bombas, fajas o ventiladores que deben variar</td><td>Variador</td><td>Ajusta la velocidad y ahorra energía, pero cuesta más.</td></tr>
+<tr><td>Más de 100 HP</td><td>Arrancador suave o variador</td><td>Un arranque directo tumbaría la red.</td></tr></tbody></table></div></details>
+<details><summary>¿Por qué importa la altura?</summary><p>Arriba de 1 000 msnm el aire enfría menos y aísla menos. Fasor agranda los equipos 1 % por cada 100 m: a 4 500 msnm un motor de 100 A se protege como si fuera de 135 A.</p></details>
+<details><summary>¿Qué tensión elijo si no la sé?</summary><p>En Perú: casas y comercios 220 V; edificios 380 V; industria y minería 440 V. Si el cliente no lo dice, usa “No sé” en Guíame y confírmalo antes de enviar.</p></details>
+<details><summary>¿HP o kW?</summary><p>Son dos unidades de potencia: 1 kW = 1,34 HP. Fasor acepta ambas en Describir; en los bloques usa HP. La placa del motor suele traer las dos.</p></details>
+<details><summary>Antes de enviar al cliente, revisa…</summary><ul><li>Que las potencias con ≈ sean reales: pídelas al cliente.</li><li>Tensión, altura y ambiente (interior, intemperie, corrosivo).</li><li>Los precios marcados con ≈ en la lista de materiales, sobre todo variadores.</li><li>Nombre del cliente y número de cotización en la propuesta.</li><li>Si incluye o no transporte, montaje en obra y puesta en marcha.</li></ul></details>
+</div>
+</div></section>
+
+<section class="adv band"><div class="in">
+<h2>Supuestos de cálculo</h2>
+<ul class="sup">
+<li>Variadores: tabulación Fasor 2026, costo neto en Perú sin IGV. Base: precios de distribuidores en EE. UU. de diciembre 2026 (ACS580, ACS880, PowerFlex 755, ATV630, G120X, FC302, CFW11) × 0,70, calibrados con presupuestos reales de minería 2026. Servicio pesado usa un tamaño más (× 1,33 de potencia).</li>
+<li>Armónicos: reactancia ≈ 60 + 8 US$/HP; filtro pasivo ≈ 500 + 30 US$/HP; 18 pulsos ≈ + 90 % del variador; AFE ≈ el doble del variador. Filtro dv/dt ≈ 20 US$/HP (mín. 400); senoidal ≈ 800 + 35 US$/HP.</li>
+<li>Protección y maniobra ABB = lista 2026 × 0,55 ÷ TC 3,40. PLC Allen-Bradley, HMI, módulos, instrumentos y aire acondicionado son estimados (≈).</li>
+<li>Corriente de motor: I = HP × 746 ÷ (√3 × V × 0,9 × 0,88). Interruptor a 1,25 × I; general a 1,25 × suma de cargas. Sobre 1 000 msnm se sobredimensiona 1 % por cada 100 m.</li>
+<li>Gabinete según espacio de los bloques; con variadores de más de 40 HP, siempre autosoportado. Inox × 2,2. Aire acondicionado dimensionado con 3 % de pérdidas de cada variador.</li>
+<li>Kit de conexión 15 % (cables, borneras, canaletas, terminales). Venta de suministro = costo ÷ 0,70.</li>
+<li>Servicios: ingeniería y calidad 10 % del suministro, programación US$ 28/h, armado S/ 200 por técnico-día, embalaje US$ 20 o 120, imprevistos 10 %, gastos generales 5 %, utilidad 30 %.</li>
+<li>La lectura de planos la hace Claude con tu cuenta; revisa siempre los bloques que propone antes de enviar.</li>
+</ul>
+</div></section>
+<div class="mbar"><span>Precio estimado <b id="mUSD">US$ 0</b></span><button data-go="fig">Ver tablero</button></div>
+
+<script type="application/json" id="base">[["XT1N 160 TMD 125", "ITM caja moldeada 3P 125 A · ABB", 164.81, "Precios base 2026"], ["XT1N 160 TMD 160", "ITM caja moldeada 3P 160 A · ABB", 176.59, "Precios base 2026"], ["XT2H160 TMD 32", "ITM caja moldeada 3P 32 A · ABB", 264.88, "Precios base 2026"], ["XT2H 160 TMA 50-500", "ITM caja moldeada 3P 50 A regulable · ABB", 281.71, "Precios base 2026"], ["XT2N 160 TMA 100", "ITM caja moldeada 3P 100 A regulable 36 kA · ABB", 450.0, "Precios base 2026"], ["XT5S 400", "ITM 3P 400 A Ekip LS/I · ABB", 511.13, "Precios base 2026"], ["XT5H 400", "ITM 3P 400 A Ekip LS/I alta capacidad · ABB", 695.42, "Precios base 2026"], ["NXM-125S 100A", "ITM caja moldeada 3P 100 A 25 kA (económico) · CHINT", 33.82, "Precios base 2026"], ["S202-C2", "ITM riel 2P 2 A · ABB", 26.97, "Precios base 2026"], ["S202-C6", "ITM riel 2P 6 A · ABB", 18.84, "Precios base 2026"], ["S202-C10", "ITM riel 2P 10 A · ABB", 15.71, "Precios base 2026"], ["S202-C25", "ITM riel 2P 25 A · ABB", 15.71, "Precios base 2026"], ["S203-C2", "ITM riel 3P 2 A · ABB", 36.02, "Precios base 2026"], ["F202 AC-25/0.03", "Interruptor diferencial 2x25 A 30 mA · ABB", 48.36, "Precios base 2026"], ["AF09-30-10-13", "Contactor 9 A AC-3 · ABB", 37.85, "Precios base 2026"], ["AF80-30-11-13", "Contactor 80 A AC-3 · ABB", 220.0, "Precios base 2026"], ["AF96-30-00-13", "Contactor 96 A AC-3 · ABB", 272.29, "Precios base 2026"], ["AF116-30-00-13", "Contactor 116 A AC-3 · ABB", 342.62, "Precios base 2026"], ["NC1-6511", "Contactor 65 A AC-3 (económico) · CHINT", 51.47, "Precios base 2026"], ["NC1-4011", "Contactor 40 A AC-3 (económico) · CHINT", 30.88, "Precios base 2026"], ["MS116-1.6", "Guardamotor 1.0–1.6 A · ABB", 44.47, "Precios base 2026"], ["MS116-2.5", "Guardamotor 1.6–2.5 A · ABB", 52.59, "Precios base 2026"], ["MS132-10", "Guardamotor 6.3–10 A · ABB", 65.61, "Precios base 2026"], ["NS2-80B", "Guardamotor 40–63 A (económico) · CHINT", 57.35, "Precios base 2026"], ["PSTX45-600-70", "Arrancador suave 45 A (≈25 HP) · ABB", 1448.53, "Precios base 2026"], ["PSTX105-600-70", "Arrancador suave 105 A (40 HP) · ABB", 2507.28, "Precios base 2026"], ["PSTX142-600-70", "Arrancador suave 142 A (60 HP) · ABB", 2202.86, "Precios base 2026"], ["PSTX370-600-70", "Arrancador suave 370 A (≈250 HP) · ABB", 4695.33, "Precios base 2026"], ["ACS580-01-073A-4", "Variador 37 kW / 50 HP 440 V · ABB", 4800.0, "Precios base 2026"], ["G120C", "Variador 15 HP 480 V · SIEMENS", 1850.0, "Precios base 2026"], ["V1K80A00", "Filtro dv/dt 80 A 50 HP · TRANSCOIL", 1016.14, "Precios base 2026"], ["KDRC1L", "Reactancia de línea 3 % 55 A 40 HP · TRANSCOIL", 408.27, "Precios base 2026"], ["CM-MPS.41S", "Relé supervisión de fases 3x300–500 VAC · ABB", 237.72, "Precios base 2026"], ["CR-M230AC3", "Relé de interfaz 3 C/O 230 VAC · ABB", 10.01, "Precios base 2026"], ["CR-M3LS", "Base lógica para relé · ABB", 5.67, "Precios base 2026"], ["RSL1AB4BD + RSLZVA1", "Relé de interfaz 24 VDC 6 A + base · SCHNEIDER", 23.14, "Precios base 2026"], ["CP1-10G/R", "Pulsador 22 mm verde/rojo · ABB", 5.44, "Precios base 2026"], ["CE4T-10R-11", "Parada de emergencia (seta) liberada por giro · ABB", 11.73, "Precios base 2026"], ["CL2-523G/R/Y", "Piloto LED 22 mm 230 VAC · ABB", 7.99, "Precios base 2026"], ["M2SS5-10B", "Selector 2 posiciones maneta larga · ABB", 15.64, "Precios base 2026"], ["XB4BD33", "Selector 3 posiciones M-0-A · SCHNEIDER", 30.96, "Precios base 2026"], ["XB4BS8444", "Parada de emergencia seta · SCHNEIDER", 37.09, "Precios base 2026"], ["6ES7214-1AG40-0XB0", "PLC S7-1200 CPU 1214C DC/DC/DC · SIEMENS", 677.33, "Precios base 2026"], ["AS218RX", "PLC compacto Ethernet · DELTA", 347.06, "Precios base 2026"], ["AS16AP11R-A", "Módulo 8 DI / 8 DO relé · DELTA", 248.53, "Precios base 2026"], ["AS04AD-A", "Módulo 4 AI · DELTA", 359.41, "Precios base 2026"], ["KTP700 Basic PN", "HMI 7\" táctil · SIEMENS", 1244.09, "Precios base 2026"], ["—", "Switch Ethernet industrial 5 puertos · DEGSON", 143.24, "Precios base 2026"], ["DRL-24V120W1EN", "Fuente 24 VDC 5 A · DELTA", 100.1, "Precios base 2026"], ["SITOP PSU100S", "Fuente 24 VDC 5 A · SIEMENS", 369.0, "Precios base 2026"], ["NDK-500VA", "Transformador de mando 500 VA 440-380/220-24 · CHINT", 84.13, "Precios base 2026"], ["—", "Transformador 1F 480/120 V 500 VA · Nacional", 130.76, "Precios base 2026"], ["—", "Transformador 1F 480/120 V 100 VA · Nacional", 94.63, "Precios base 2026"], ["ATS5A0", "Transformador seco 5 kVA 220/380 V · JPG", 372.0, "Precios base 2026"], ["TTS15A0", "Transformador seco 15 kVA 230/380 V · JPG", 810.0, "Precios base 2026"], ["OVR T2 40-440 P QS", "Supresor tipo 2 40 kA 440 V · ABB", 58.5, "Precios base 2026"], ["M1M 20", "Multimedidor Modbus · ABB", 300.0, "Precios base 2026"], ["GI-AD-70-50-21", "Gabinete adosable NEMA 4 700x500x210 · Nacional", 250.0, "Precios base 2026"], ["—", "Gabinete LAF 2 mm 600x500x250 IP55 · Nacional", 441.18, "Precios base 2026"], ["SBS-1200311", "Gabinete ABS/poliéster 500x700x250 + placa · Nacional", 289.71, "Precios base 2026"], ["COT-004-0844", "Gabinete adosable NEMA 4X 550x440x210 · Nacional", 485.29, "Precios base 2026"], ["—", "Tablero inox adosado 860x620x300 con placa · Nacional", 1323.53, "Precios base 2026"], ["—", "Autosoportado LAF 2000x800x600 IP54 + zócalo · Nacional", 1150.0, "Precios base 2026"], ["—", "Autosoportado 2000x1000x600 galv. + embarrado 630 A · Nacional", 2397.06, "Precios base 2026"], ["VX25", "Autosoportado 2000x600x600 IP55 · RITTAL", 1268.26, "Precios base 2026"], ["—", "Autosoportado 2000x1200x600 IP55 2 puertas · RITTAL", 1964.5, "Precios base 2026"], ["FJK6625PB115", "Ventilador con filtro 280/320 m³/h · JASON FAN", 45.59, "Precios base 2026"], ["—", "Kit ventilación (ventilador + rejilla) · —", 200.0, "Precios base 2026"], ["AFIRENAS-L", "Cable H07Z1-K 1.5 mm² · MIGUELEZ", 0.65, "Precios base 2026"], ["AFIRENAS-L", "Cable H07Z1-K 2.5 mm² · MIGUELEZ", 0.82, "Precios base 2026"], ["AFIRENAS-L", "Cable H07Z1-K 4 mm² · MIGUELEZ", 0.68, "Precios base 2026"], ["AFIRENAS-L", "Cable H07Z1-K 10 mm² · MIGUELEZ", 1.79, "Precios base 2026"], ["AFIRENAS-L", "Cable H07Z1-K 25 mm² · MIGUELEZ", 4.36, "Precios base 2026"], ["AFIRENAS-L", "Cable H07Z1-K 50 mm² · MIGUELEZ", 8.06, "Precios base 2026"], ["AFIRENAS-L", "Cable H07Z1-K 95 mm² · MIGUELEZ", 14.87, "Precios base 2026"], ["UT 4", "Bornera push-in 4 mm² · DEGSON", 0.52, "Precios base 2026"], ["NSYTRV42", "Bornera 4 mm² tornillo · SCHNEIDER", 1.03, "Precios base 2026"], ["VD-8", "Canaleta ranurada 60x60 (2 m) · CAMSCO", 12.55, "Precios base 2026"], ["—", "Canaleta ranurada 40x40 (2 m) · —", 3.94, "Precios base 2026"], ["NSYSDR200BD", "Riel DIN 2 m · SCHNEIDER", 7.99, "Precios base 2026"], ["—", "Platina Cu 3x20 mm · —", 5.56, "Precios base 2026"], ["—", "Platina Cu 5x50 mm · —", 22.45, "Precios base 2026"], ["—", "Platina Cu 10x100 mm · —", 88.89, "Precios base 2026"], ["—", "Kit canaleta, riel, terminales, marcadores, amarras (tablero mediano) · —", 300.0, "Precios base 2026"]]</script>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f0=n=>Math.round(n).toLocaleString('es-PE'),f2=n=>(+n).toLocaleString('es-PE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const usd=n=>'US$ '+f0(n);
+const L='Lista ABB 2026 −45 %',PB='Precios base 2026',ES='Estimado';
+// tablas de precios (costo US$)
+const MCB=[[6,'S203-C6',31.03],[10,'S203-C10',29.78],[16,'S203-C16',29.61],[20,'S203-C20',29.61],[25,'S203-C25',29.61],[32,'S203-C32',29.96],[40,'S203-C40',40.31],[50,'S203-C50',41.02],[63,'S203-C63',41.02]];
+const MCCB=[[16,'XT1N 160 TMD 16',126.66],[25,'XT1N 160 TMD 25',126.66],[32,'XT1N 160 TMD 32',126.66],[40,'XT1N 160 TMD 40',129.57],[50,'XT1N 160 TMD 50',129.57],[63,'XT1N 160 TMD 63',129.57],[80,'XT1N 160 TMD 80',135.88],[100,'XT1N 160 TMD 100',135.88],[125,'XT1N 160 TMD 125',151.57],[160,'XT1N 160 TMD 160',162.41],[200,'XT4N 250 TMA 200',360,1],[250,'XT4N 250 TMA 250',375,1],[320,'XT5N 400 TMA 320',414.93],[400,'XT5N 400 TMA 400',430,1],[500,'XT5N 630 TMA 500',476.07],[630,'XT5N 630 TMA 630',687.34],[800,'XT6N 800 TMA 800',1605.84],[1000,'XT6N 1000 Ekip Dip LS/I',2093.72],[1250,'E1.2N 1250 Ekip Dip LSI',2750,1],[1600,'E1.2N 1600 Ekip Dip LSIG',2859.35],[2000,'E2.2N 2000 Ekip Dip LSI',3210.06],[2500,'E2.2H 2500 Ekip Dip LSIG',5761.41]];
+const MS=[[1.6,'MS132-1.6',51.93],[2.5,'MS132-2.5',51.93],[4,'MS132-4.0',51.93],[6.3,'MS132-6.3',51.93],[10,'MS132-10',62.6],[16,'MS132-16',62.6],[20,'MS132-20',66],[25,'MS132-25',76.19],[32,'MS165-32',154],[42,'MS165-42',168.72],[54,'MS165-54',179.07],[65,'MS165-65',190.07],[73,'MS165-73',234.24],[80,'MS165-80',251.38]];
+const AF=[[9,'AF09-30-10',26.69],[12,'AF12-30-10',29.6],[16,'AF16-30-10',41.9],[26,'AF26-30-00',52.74],[30,'AF30-30-00',76.68],[38,'AF38-30-00',92.04],[40,'AF40-30-00',97.22],[52,'AF52-30-00',122.29],[65,'AF65-30-00',154.32],[80,'AF80-30-00',192.99],[96,'AF96-30-00',234.4],[116,'AF116-30-00',301.85],[146,'AF146-30-00',396.32],[190,'AF190-30-00',479.47],[205,'AF205-30-00',544.99],[265,'AF265-30-00',661.62],[305,'AF305-30-00',703.71],[370,'AF370-30-00',1300.26],[460,'AF460-30-00',1671.03],[580,'AF580-30-00',2216.34],[750,'AF750-30-00',2934.57]];
+const PST=[30,987.41,37,1118.6,45,1295.57,60,1417.87,72,1550.51,85,1717.29,105,1905.43,142,2270.69,170,2735.76,210,3154.9,250,3589.4,300,3972.94,370,5116.29,470,5495.31,570,6343.93,720,8060.74,840,8752.6,1050,10199.43,1250,11810.76].reduce((a,v,i,s)=>(i%2||a.push([v,'PSTX'+v+'-600-70',s[i+1]]),a),[]);
+const GAB=[[4,'Gabinete adosable NEMA 4 700×500×210 con placa','Nacional',250,PB],[8,'Gabinete adosable LAF 2 mm 1200×800×300','Nacional',780,ES],[16,'Autosoportado LAF 2000×800×600 con zócalo','Nacional',1150,PB],[26,'Autosoportado 2000×1200×600, 2 puertas','Rittal VX25',1964.5,PB]];
+
+// tabulación Fasor de variadores: costo neto US$ en Perú, 380–480 V, servicio normal, IP20/21, sin opciones (base ABB ACS580)
+const VT=[[5,900],[7.5,1100],[10,1300],[15,1850],[20,2300],[25,2700],[30,3100],[40,3900],[50,4800],[60,5400],[75,6500],[100,7900],[125,9300],[150,11500],[200,15000],[250,18500],[300,22000],[350,26000],[400,30000],[500,37000],[600,45000],[800,60000]];
+function vfdCost(hp){hp=Math.max(1,+hp||1);if(hp<=VT[0][0])return VT[0][1]*Math.max(.5,hp/VT[0][0]);for(let i=1;i<VT.length;i++)if(hp<=VT[i][0]){const[a,pa]=VT[i-1],[b,pb]=VT[i];return pa+(pb-pa)*(hp-a)/(b-a)}const[l,pl]=VT[VT.length-1];return pl+(hp-l)*75}
+const VBR={weg:['WEG CFW11',.80,'El más económico; buen soporte local'],g120x:['Siemens G120X',.95,'Bombas y ventiladores'],atv630:['Schneider ATV630',1,'Procesos y bombeo'],acs580:['ABB ACS580',1,'Uso general'],fc302:['Danfoss FC302',1.10,'Alto desempeño'],atv930:['Schneider ATV930',1.20,'Industrial pesado'],acs880:['ABB ACS880',1.30,'Industrial; muy usado en minería'],pf755:['Allen-Bradley PowerFlex 755',1.55,'Estándar en minas con Rockwell']};
+const HARM={n:['Sin mitigación','Solo variadores chicos o red muy robusta'],r:['Reactancia de línea','Básico; THDi ≈ 35 %'],p:['Filtro pasivo','THDi ≤ 8 %; cumple IEEE 519 en la mayoría'],'18':['18 pulsos','THDi ≈ 5 %; con transformador desfasador'],afe:['Bajo armónico (AFE)','THDi ≤ 3 %; el más caro']};
+const OUTF={n:['Menos de 50 m','Sin filtro'],dvdt:['50 a 150 m','Filtro dv/dt'],sine:['Más de 150 m','Filtro senoidal']};
+const INST=[['ph','Analizador de pH','E+H / Yokogawa',3200,'Sensor y transmisor'],['lvl','Nivel radar','E+H / Vega',2400,'Tanque o sumidero'],['dp','Presión diferencial','Rosemount / E+H',1600,'Caída en el relleno'],['flow','Caudalímetro magnético','E+H / Krohne',3200,'Recirculación'],['temp','Temperatura','RTD + transmisor',550,'Gas de entrada'],['cond','Conductividad','E+H',2800,'Purga de solución'],['val','Válvula de reposición','Actuada',1200,'Agua de reposición'],['vib','Vibración del ventilador','Transmisor 4-20 mA',900,'Protección del ventilador'],['gas','Analizador de gases','Chimenea',15000,'Emisiones, opcional']];
+const TB='Tabulación Fasor 2026';
+
+const REFS=[['Control de colector de polvo, adosable NEMA 4',2622,'Venta sin IGV, 2025'],['Arranque Y-Δ 60 HP 440 V, línea económica',991,'Total con IGV, 2026'],['VFD 15 HP + PLC + HMI, colector',7658,'Solo materiales, 2026'],['Arrancador suave 40 HP + PLC + HMI, 4 500 msnm',8034,'Materiales +15 %, minería 2026'],['Arrancador suave 60 HP + PLC + HMI, 4 500 msnm',9482,'Materiales +15 %, minería 2026'],['Soft starter 30 kW + 2 arranques directos',9882,'Costo de fabricante local, 2026'],['Soft starter 200 HP + PLC + UPS',13700,'Costo de fabricante local, 2025'],['VFD 50 HP ACS580, autosoportado',15565,'Venta sin IGV, minería 2026'],['VFD 50 HP WEG CFW900, winche',18441,'Venta sin IGV, minería 2026'],['Fuerza y control 200 HP, arrancador suave',19455,'Oferta a cliente minero 2026'],['VFD 50 HP ABB ACS880, winche',23049,'Venta sin IGV, minería 2026'],['Distribución + control + instalación',24466,'Oferta a cliente sin IGV, 2026'],['VFD 315 kW + arrancador suave + arranques, general 800 A',56471,'Costo de fabricante local, 2026']];
+const TYPES={main:'Interruptor general',dol:'Arranque directo',yd:'Estrella-triángulo',ss:'Arrancador suave',vfd:'Variador de frecuencia',feeder:'Salida / alimentador',plc:'PLC y HMI',ats:'Transferencia automática',meter:'Medición',spd:'Supresor de transitorios',light:'Alumbrado y tomas',inst:'Instrumentación de campo',extra:'Ítems adicionales'};
+const SHORT={dol:'KM',yd:'Y-Δ',ss:'SS',vfd:'VFD',feeder:'ITM',light:'RCD',spd:'SPD'};
+const DEFP={tc:3.4,igv:.18,kit:15,mSum:30,ing:10,imp:10,gg:5,uSer:30,tecs:2,dias:'',tecDia:200,hIng:28,dscto:0};
+const EXAMPLE={meta:{nombre:'Tablero de variador 100 HP – bomba de relaves',cliente:'',V:'440',alt:4200,env:'IP55',linea:'ABB',clima:'heat',val:15,cot:''},b:[{t:'main',a:0,o:{fases:true}},{t:'vfd',n:1,hp:100,name:'Bomba de relaves',o:{marca:'acs880',duty:'h',harm:'p',out:'dvdt',comm:'eip',bypass:false,brake:false}},{t:'plc',name:'Control',o:{marca:'ab',di:16,do:8,ai:4,ao:2,hmi:true}},{t:'inst',name:'Instrumentos',o:{lvl:1,dp:1,flow:1}},{t:'spd'},{t:'meter',o:{modbus:true}}],ov:{},x:[]};
+const STANDALONE=!window.claude;let S,P,uid=1,hist=[],drawn=new Set(),sample=null,dl=null,dict=null,lastCalc=null;
+const nid=()=>'b'+(uid++)+Math.random().toString(36).slice(2,5);
+function load(){try{const j=JSON.parse(localStorage.getItem('fasor:v1')||'null');if(j&&j.S&&j.S.b){S=j.S;P={...DEFP,...j.P};return true}}catch(e){}S=JSON.parse(JSON.stringify(EXAMPLE));P={...DEFP};return false}
+const fresh=!load();S.b.forEach(b=>b.id=b.id||nid());S.ov=S.ov||{};S.x=S.x||[];
+if(!S.meta.cot)S.meta.cot='FAS-'+new Date().toISOString().slice(2,10).replace(/-/g,'')+'-01';
+let svT;function save(){clearTimeout(svT);svT=setTimeout(()=>{try{localStorage.setItem('fasor:v1',JSON.stringify({S,P}));$('#saved').textContent='Guardado en este navegador'}catch(e){}},400)}
+function snap(){hist.push(JSON.stringify(S));if(hist.length>40)hist.shift()}
+// ===== motor de cálculo =====
+const amps=(hp,V)=>hp*746/(1.732*V*0.9*0.88);
+const pick=(t,A)=>t.find(r=>r[0]>=A-1e-6)||t[t.length-1];
+function calc(){
+ const V=+S.meta.V||440,alt=+S.meta.alt||0,der=alt>1000?1+(alt-1000)/10000:1,eco=S.meta.linea==='ECO';
+ const fP=eco?.35:1,fD=eco?.7:1;const lines=[];let hh=0,score=0,prog=0,Iload=0,vent=false,bigV=false,loss=0;
+ const add=(g,k,d,m,q,c,s,est)=>{if(q>0)lines.push({g,k,d,m,q,c,s,est:!!est})};
+ const brk=(g,k,A,q,lbl)=>{A=Math.max(A,6);if(A<=63&&lbl==='mcb'){const r=pick(MCB,A);add(g,k,'ITM riel 3P '+r[0]+' A',eco?'Económico':r[1],q,r[2]*fP,L)}else{const r=pick(MCCB,A);add(g,k,(r[0]>1000?'Interruptor abierto ':'ITM caja moldeada 3P ')+r[0]+' A',eco?'Económico':r[1],q,r[2]*fP,r[3]?ES:L,r[3])}};
+ const pil=(g,q)=>{add(g,'pb','Pulsadores marcha / parada 22 mm','ABB CP1-10G/R',2*q,5.44,PB);add(g,'pl','Pilotos LED 22 mm (marcha, parada, falla)','ABB CL2-523',3*q,7.99,PB);add(g,'se','Selector 2 posiciones','ABB M2SS5-10B',q,15.64,PB);add(g,'ri','Relé de interfaz con base','ABB CR-M230AC3 + CR-M3LS',q,15.68,PB)};
+ const info={};
+ for(const b of S.b){const g=b.id,n=Math.max(0,+b.n||1),hp=Math.max(0,+b.hp||0),I=amps(hp,V)*der;info[g]={I};
+  if(['dol','yd','ss','vfd'].includes(b.t))Iload+=amps(hp,V)*n;
+  if(b.t==='dol'){if(I<=80){const r=pick(MS,I);add(g,'ms','Guardamotor '+r[1].split('-')[1]+' A',r[1],n,r[2]*fP,L);const c=pick(AF,I);add(g,'km','Contactor '+c[0]+' A AC-3',eco?'Económico':c[1]+'-13',n,c[2]*fP,L)}else{brk(g,'q',I*1.25,n);const c=pick(AF,I);add(g,'km','Contactor '+c[0]+' A AC-3',c[1]+'-13',n,c[2]*fP,L);add(g,'ol','Relé de sobrecarga electrónico','ABB EF',n,c[2]*.8*fP,ES,1)}pil(g,n);hh+=n*(3+I/40);score+=n*(.8+I/60)}
+  if(b.t==='yd'){brk(g,'q',I*1.25,n);const c=pick(AF,I*.58),c3=pick(AF,I*.34);add(g,'km','Contactores línea y triángulo '+c[0]+' A',c[1]+'-13',2*n,c[2]*fP,L);add(g,'ks','Contactor estrella '+c3[0]+' A',c3[1]+'-13',n,c3[2]*fP,L);add(g,'ol','Relé de sobrecarga','ABB TF / EF',n,Math.max(45,c[2]*.6)*fP,ES,1);add(g,'tm','Temporizador estrella-triángulo','ABB CT-SDE',n,45,ES,1);pil(g,n);hh+=n*(5+I/30);score+=n*(2+I/40)}
+  if(b.t==='ss'){brk(g,'q',I*1.25,n);const r=pick(PST,I);add(g,'ss','Arrancador suave '+r[0]+' A con bypass',eco?'Económico (WEG SSW)':r[1],n,r[2]*fD,L);pil(g,n);if(I>100)vent=true;hh+=n*(5+I/50);score+=n*(2+I/50)}
+  if(b.t==='vfd'){const o=b.o||{},br=VBR[o.marca]||VBR.acs580,hd=o.duty==='h',hm=o.harm||(o.reactor?'r':'n'),out=o.out||(o.dvdt?'dvdt':'n'),vc=vfdCost(hp*der*(hd?1.33:1))*br[1]*fD;
+   brk(g,'q',I*(hd?1.33:1)*1.25,n);add(g,'vf',(hm==='afe'?'Variador de bajo armónico (AFE) ':'Variador de frecuencia ')+hp+' HP '+V+' V'+(hd?', servicio pesado':''),eco?'WEG / Delta':br[0]+(hm==='afe'?' AFE':''),n,hm==='afe'?vc*2:vc,TB,1);
+   if(hm==='r')add(g,'re','Reactancia de línea 3 %','Transcoil / MTE',n,60+8*hp,ES,1);if(hm==='p')add(g,'hf','Filtro pasivo de armónicos (THDi ≤ 8 %)','TCI / MTE',n,500+30*hp*der,ES,1);if(hm==='18')add(g,'tx','Transformador desfasador y rectificador de 18 pulsos','—',n,vc*.9,ES,1);
+   if(out==='dvdt')add(g,'dv','Filtro dv/dt de salida','Transcoil / MTE',n,Math.max(400,20*hp),ES,1);if(out==='sine')add(g,'sn','Filtro senoidal de salida','TCI / MTE',n,800+35*hp,ES,1);
+   if(o.bypass){const c=pick(AF,I*1.15);add(g,'bp','Contactores de bypass (entrada, salida, bypass) '+c[0]+' A',c[1]+'-13',3*n,c[2]*fP,L);add(g,'bo','Relé de sobrecarga del bypass','ABB EF',n,c[2]*.8*fP,ES,1)}
+   if(o.brake)add(g,'br','Chopper y resistencia de frenado','—',n,300+18*hp,ES,1);
+   const cm={mb:['Tarjeta de comunicación Modbus TCP',350],pn:['Tarjeta de comunicación Profinet',520],eip:['Tarjeta de comunicación EtherNet/IP',520]}[o.comm];if(cm)add(g,'cm',cm[0],br[0].split(' ')[0],n,cm[1],ES,1);
+   pil(g,n);if(!cm)add(g,'po','Potenciómetro de velocidad','—',n,18,ES,1);if(hp>15)vent=true;if(hp>40)bigV=true;loss+=n*.03*hp*.746;
+   hh+=n*(6+hp/8+(hm==='18'||hm==='afe'?8:0)+(o.bypass?4:0));score+=n*(2+hp/20+(hm==='p'?hp/40:0)+(hm==='18'?4+hp/20:0)+(hm==='afe'?hp/30:0)+(out==='sine'?hp/40:0)+(o.bypass?1+hp/60:0))}
+  if(b.t==='inst'){const o=b.o||{};for(const it of INST){const q=+o[it[0]]||0;add(g,it[0],it[1]+' ('+it[4].toLowerCase()+')',it[2],q,it[3],ES,1);hh+=q*.5}}
+  if(b.t==='feeder'){const A=+b.a||16;brk(g,'q',A,n,'mcb');Iload+=A*.6*n;hh+=n*(A>63?2:.6);score+=n*(A>63?1+A/200:.35)}
+  if(b.t==='plc'){const o=b.o||{},ab=/ab|allen|rockwell/.test(o.marca||''),si=!ab&&!/delta/.test(o.marca||''),di=+o.di||0,dO=+o.do||0,ai=+o.ai||0,ao=+o.ao||0,pts=di+dO+ai+ao;
+   if(ab){add(g,'cpu','PLC CompactLogix 5380 con EtherNet/IP','Allen-Bradley 5069-L320ER',1,3800,ES,1);add(g,'di','Módulo 16 entradas digitales','Allen-Bradley 5069-IB16',Math.ceil(di/16),550,ES,1);add(g,'dm','Módulo 16 salidas digitales','Allen-Bradley 5069-OB16',Math.ceil(dO/16),600,ES,1);add(g,'am','Módulo 8 entradas analógicas','Allen-Bradley 5069-IF8',Math.ceil(ai/8),1400,ES,1);add(g,'ao','Módulo 4 salidas analógicas','Allen-Bradley 5069-OF4',Math.ceil(ao/4),1250,ES,1);if(o.hmi)add(g,'hm','HMI táctil 7"','Allen-Bradley PanelView 5310',1,2600,ES,1)}
+   else if(si){add(g,'cpu','PLC S7-1200 CPU 1214C DC/DC/DC (14 DI / 10 DO / 2 AI)','Siemens 6ES7214-1AG40-0XB0',1,677.33,PB);const m=Math.ceil(Math.max(di-14,dO-10,0)/16);add(g,'dm','Módulo SM1223 16 DI / 16 DO','Siemens 6ES7223',m,480,ES,1);add(g,'am','Módulo SM1231 4 AI','Siemens 6ES7231',Math.ceil(Math.max(0,ai-2)/4),390,ES,1);add(g,'ao','Módulo SM1232 2 AQ','Siemens 6ES7232',Math.ceil(ao/2),300,ES,1);if(o.hmi)add(g,'hm','HMI táctil 7"','Siemens KTP700 Basic PN',1,1244.09,PB)}
+   else{add(g,'cpu','PLC compacto Ethernet','Delta AS218RX',1,347.06,PB);add(g,'dm','Módulo 8 DI / 8 DO relé','Delta AS16AP11R-A',Math.ceil(Math.max(di-8,dO-6,0)/8),248.53,PB);add(g,'am','Módulo 4 AI','Delta AS04AD-A',Math.ceil(ai/4),359.41,PB);add(g,'ao','Módulo 4 AO','Delta AS04DA',Math.ceil(ao/4),330,ES,1);if(o.hmi)add(g,'hm','HMI táctil 7"','Delta DOP-107',1,420,ES,1)}
+   add(g,'fu','Fuente 24 VDC 5 A','Delta DRL-24V120W1EN',1+Math.floor(pts/64),100.1,PB);if(o.hmi)add(g,'sw','Switch Ethernet industrial 5 puertos','Degson',1,143.24,PB);add(g,'rl','Relés de interfaz para salidas','ABB CR-M + base',dO,15.68,PB);add(g,'bo','Borneras push-in para señales','Degson UT 4',di+dO+2*(ai+ao),.52,PB);
+   hh+=12+.4*pts;score+=2+.15*pts/8;prog+=16+.5*pts+(o.hmi?16:0)}
+  if(b.t==='ats'){const A=+b.a||200;brk(g,'q',A,2);add(g,'mo','Mando motorizado para interruptor','ABB MOE',2,480,ES,1);add(g,'ct','Controlador de transferencia','ABB ATS022',1,850,ES,1);add(g,'il','Enclavamiento mecánico','ABB',1,120,ES,1);hh+=16;score+=6}
+  if(b.t==='meter'){const o=b.o||{};add(g,'mm',o.modbus?'Multimedidor con Modbus':'Multimedidor','ABB '+(o.modbus?'M4M 20 Modbus':'M1M 20'),1,o.modbus?412.99:261.09,L);add(g,'tc','Transformadores de corriente','Clase 0,5',3,35,ES,1);add(g,'fm','ITM protección de medición','S203-C2',1,36.02,PB);hh+=2;score+=.5}
+  if(b.t==='spd'){add(g,'sp','Supresor tipo 2, 40 kA 440 V (por polo)','ABB OVR T2 40-440 P QS',3,55.11,L);add(g,'sq','ITM de respaldo del supresor','S203-C25',1,29.61,L);hh+=1;score+=.4}
+  if(b.t==='light'){const c=Math.max(1,+b.n||4),kva=+((b.o||{}).kva)||0;add(g,'it','ITM riel 2P 16 A','ABB S202-C16',c,16.8*fP,L);add(g,'dif','Interruptor diferencial 2×25 A 30 mA','ABB F202 AC-25/0.03',Math.ceil(c/2),48.36*fP,PB);if(kva)add(g,'tr','Transformador seco '+kva+' kVA','JPG',1,kva<=5?372:kva<=15?810:810*kva/15,PB,kva>15);hh+=.6*c+(kva?3:0);score+=.3*c+(kva?2:0)}
+ }
+ const mb=S.b.find(b=>b.t==='main');
+ if(mb){const g=mb.id,A=+mb.a||Math.max(32,Iload*1.25*der);info[g]={I:A};brk(g,'q',A,1);
+  const o=mb.o||{};if(V>230)add(g,'tm','Transformador de mando 500 VA','CHINT NDK-500VA',1,84.13,PB);add(g,'pc','ITM de control 2P 6 A','ABB S202-C6',2,20.15,L);if(o.fases!==false)add(g,'rf','Relé de supervisión de fases','ABB CM-MPS.41S',1,237.72,PB);add(g,'pv','Pilotos de tensión R-S-T','ABB CL2-523',3,7.99,PB);add(g,'pe','Parada de emergencia tipo hongo','ABB CE4T-10R-11',1,11.73,PB);
+  const R=pick(MCCB,A)[0];if(R>160){const pl=R<=250?['Platina Cu 3×20 mm',5.56]:R<=800?['Platina Cu 5×50 mm',22.45]:['Platina Cu 10×100 mm',88.89];add(g,'cu',pl[0]+' (barras R-S-T-N-PE)','Cobre electrolítico',+(5*(score>16?2:1.2)).toFixed(1),pl[1],PB);add(g,'ai','Aisladores portabarras','—',8,8,ES,1)}
+  hh+=A>400?8:A>160?4:2;score+=A>630?8:A>160?3:1}
+ // gabinete
+ const sc=Math.max(score,1,bigV?9:0),envF={IP54:1,IP55:1.05,INOX:2.2}[S.meta.env]||1;let gb=GAB.find(r=>sc<=r[0]);const gid='gab';
+ if(gb)add(gid,'gb',gb[1]+' '+(S.meta.env==='INOX'?'acero inoxidable':S.meta.env),gb[2],1,gb[3]*envF,gb[4],gb[4]===ES||envF!==1&&S.meta.env==='INOX');
+ else{const k=Math.ceil(sc/16);add(gid,'gb','Autosoportado LAF 2000×800×600 '+(S.meta.env==='INOX'?'inox':S.meta.env)+', secciones acopladas','Nacional',k,1150*envF,PB,S.meta.env==='INOX')}
+ const cl=S.meta.clima||'vent',ns=Math.max(1,Math.ceil(sc/16));if(/ac/.test(cl))add(gid,'ac','Aire acondicionado para tablero ('+f0(Math.max(500,loss*1000))+' W)','Rittal / Pfannenberg',1,900+1.1*Math.max(500,loss*1000),ES,1);else if(vent)add(gid,'vk','Kit de ventilación (ventilador + rejilla)','—',ns,200,PB);else add(gid,'vf','Ventilador con filtro 280 m³/h','Jason Fan FJK6625',1,45.59,PB);if(/heat/.test(cl))add(gid,'ht','Calefactor 150 W con termostato','—',ns,180,ES,1);
+ hh+=sc<=8?4:sc<=16?12:16;
+ for(const x of S.x)add('extra',x.k,x.d,x.m,x.q||1,x.c,x.s);
+ for(const l of lines){const o=S.ov[l.g+'.'+l.k];if(o){if(o.q!=null)l.q=o.q;if(o.c!=null)l.c=o.c;l.ed=1}}
+ const mat=lines.reduce((a,l)=>a+l.q*l.c,0),kit=mat*P.kit/100,cost=mat+kit,vSum=cost/(1-P.mSum/100);
+ const dias=P.dias!==''&&P.dias!=null?+P.dias:Math.max(1,Math.ceil(hh/(Math.max(1,P.tecs)*8)));
+ const ing=cost*P.ing/100,pr=prog*P.hIng,mo=P.tecs*dias*P.tecDia/P.tc,emb=sc<=4?20:120,imp=(ing+pr+mo+emb)*P.imp/100,s1=ing+pr+mo+emb+imp,gg=s1*P.gg/100,s2=s1+gg,vSer=s2/(1-P.uSer/100);
+ const bruto=vSum+vSer,dsc=bruto*P.dscto/100,total=bruto-dsc;
+ return lastCalc={lines,info,mat,kit,cost,vSum,ing,pr,prog,mo,emb,imp,s1,gg,s2,vSer,bruto,dsc,total,dias,hh,sc,der,Iload};
+}
+// ===== render =====
+const bf=(b,f,lbl,v,ty='number',x='')=>`<div><label for="${b.id}_${f}">${lbl}</label><input id="${b.id}_${f}" data-b="${b.id}" data-f="${f}" type="${ty}" value="${esc(v)}" ${x}></div>`;
+const bs=(b,f,lbl,v,opts)=>`<div><label for="${b.id}_${f}">${lbl}</label><select id="${b.id}_${f}" data-b="${b.id}" data-f="${f}">${opts.map(o=>`<option value="${o[0]}" ${String(v)===String(o[0])?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>`;
+const bc=(b,f,lbl,v)=>`<label class="chk"><input type="checkbox" data-b="${b.id}" data-f="${f}" ${v?'checked':''}>${lbl}</label>`;
+function renderBlocks(){
+ const h=S.b.map(b=>{const o=b.o||{};let f='';
+  if(['dol','yd','ss','vfd'].includes(b.t))f=bf(b,'n','Cantidad',b.n||1,'number','min="1"')+bf(b,'hp','Potencia HP',b.hp||'','number','min="0" step="0.5"')+(b.t==='vfd'?bs(b,'o.marca','Marca',o.marca||'acs580',Object.entries(VBR).map(([k,v])=>[k,v[0]]))+bs(b,'o.duty','Servicio',o.duty||'n',[['n','Normal'],['h','Pesado']])+bs(b,'o.harm','Armónicos',o.harm||(o.reactor?'r':'n'),Object.entries(HARM).map(([k,v])=>[k,v[0]]))+bs(b,'o.out','Filtro de salida',o.out||(o.dvdt?'dvdt':'n'),[['n','Ninguno'],['dvdt','dv/dt'],['sine','Senoidal']])+bs(b,'o.comm','Comunicación',o.comm||'hw',COMMS)+bc(b,'o.bypass','Bypass',o.bypass)+bc(b,'o.brake','Frenado',o.brake):'');
+  if(b.t==='feeder')f=bf(b,'n','Cantidad',b.n||1,'number','min="1"')+bf(b,'a','Amperios',b.a||16,'number','min="1"');
+  if(b.t==='main')f=bf(b,'a','Amperios (0 = auto)',b.a||0,'number','min="0"')+bc(b,'o.fases','Relé de fases',o.fases!==false);
+  if(b.t==='ats')f=bf(b,'a','Amperios',b.a||200,'number','min="16"');
+  if(b.t==='plc')f=`<div><label for="${b.id}_m">Marca</label><select id="${b.id}_m" data-b="${b.id}" data-f="o.marca"><option value="ab" ${o.marca==='ab'?'selected':''}>Allen-Bradley</option><option value="siemens" ${!o.marca||o.marca==='siemens'?'selected':''}>Siemens</option><option value="delta" ${o.marca==='delta'?'selected':''}>Delta</option></select></div>`+bf(b,'o.di','DI',o.di||0)+bf(b,'o.do','DO',o.do||0)+bf(b,'o.ai','AI',o.ai||0)+bf(b,'o.ao','AO',o.ao||0)+bc(b,'o.hmi','HMI 7"',o.hmi);
+  if(b.t==='meter')f=bc(b,'o.modbus','Con Modbus',o.modbus);
+  if(b.t==='inst')f=INST.map(i=>bf(b,'o.'+i[0],i[1],o[i[0]]||0,'number','min="0"')).join('');
+  if(b.t==='light')f=bf(b,'n','Circuitos',b.n||4,'number','min="1"')+bf(b,'o.kva','Transformador kVA',o.kva||0);
+  return `<div class="blk" data-id="${b.id}"><div class="bh"><span class="tag">${esc(TYPES[b.t])}</span>${b.est?'<span class="estc" title="Potencia típica; cámbiala si conoces la real">≈ típico</span>':''}<input aria-label="Nombre del bloque" data-b="${b.id}" data-f="name" value="${esc(b.name||'')}" placeholder="Nombre"> ${b.t==='main'?'':`<button data-del="${b.id}" aria-label="Quitar bloque">✕</button>`}</div><div class="bf">${f}</div><div class="why">${esc(GL[b.t]||'')}</div><div class="calc" id="c_${b.id}"></div></div>`}).join('');
+ $('#blocks').innerHTML=h||'<p class="lede">Sin bloques. Agrega uno desde Armar.</p>';
+}
+function renderMeta(){for(const e of $$('[data-m]'))e.value=S.meta[e.dataset.m]??'';for(const e of $$('[data-p]'))e.value=P[e.dataset.p]??''}
+function renderAll(){const c=calc();
+ for(const b of S.b){const e=$('#c_'+b.id);if(!e)continue;const I=c.info[b.id]?.I||0;
+  e.textContent=b.t==='main'?`≈ ${f0(I)} A de diseño (cargas ${f0(c.Iload)} A${c.der>1?', altitud ×'+c.der.toFixed(2):''})`:['dol','yd','ss','vfd'].includes(b.t)&&b.hp?`≈ ${I.toFixed(1)} A por motor${c.der>1?' (con altitud)':''} · ${usd(c.lines.filter(l=>l.g===b.id).reduce((a,l)=>a+l.q*l.c,0))} en equipos`:usd(c.lines.filter(l=>l.g===b.id).reduce((a,l)=>a+l.q*l.c,0))+' en equipos'}
+ animTotal(c.total);$('#tIGV').textContent=usd(c.total*(1+P.igv));$('#tPEN').textContent='S/ '+f0(c.total*P.tc);$('#tCost').textContent=usd(c.cost+c.s1);
+ const parts=[['Materiales',c.mat,'#1c1f23'],['Kit de conexión',c.kit,'#596067'],['Margen suministro',c.vSum-c.cost,'#fff'],['Servicios',c.s2,'#8fc2ff'],['Utilidad servicios',c.vSer-c.s2,'#d6e8ff']];const T=Math.max(1,c.bruto);
+ $('#bar').innerHTML=parts.map(p=>`<span style="width:${(p[1]/T*100).toFixed(2)}%;background:${p[2]}" title="${p[0]}"></span>`).join('');
+ $('#leg').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]} ${usd(p[1])}</span>`).join('');
+ renderBOM(c);renderCasc(c);renderRefs(c);renderPaper(c);view==='front'?drawFront():drawSLD();if(S.w&&S.w.step===4)renderWiz();save();if(typeof renderQuick==='function')renderQuick(c);
+}
+function renderBOM(c){let h='<thead><tr><th>Ítem</th><th>Descripción</th><th>Modelo</th><th class="n">Cant.</th><th class="n">Costo unit. US$</th><th class="n">Subtotal</th><th>Fuente</th></tr></thead><tbody>';let i=0;
+ const groups=[...S.b.map(b=>[b.id,(b.name?b.name+' · ':'')+TYPES[b.t]]),['gab','Gabinete y ventilación'],['extra','Ítems adicionales']];
+ for(const [g,t] of groups){const ls=c.lines.filter(l=>l.g===g);if(!ls.length)continue;h+=`<tr class="gh"><td colspan="7">${esc(t)}</td></tr>`;
+  for(const l of ls){i++;h+=`<tr><td class="n">${i}</td><td>${esc(l.d)}${l.est?' <span class="est" title="Estimado">≈</span>':''}${g==='extra'?` <button class="chip" data-rmx="${esc(l.k)}" aria-label="Quitar">✕</button>`:''}</td><td class="src">${esc(l.m)}</td><td class="n"><input data-ov="${esc(g+'.'+l.k)}" data-w="q" type="number" min="0" step="any" value="${+l.q}" class="${S.ov[g+'.'+l.k]?.q!=null?'ed':''}" aria-label="Cantidad"></td><td class="n"><input data-ov="${esc(g+'.'+l.k)}" data-w="c" type="number" min="0" step="0.01" value="${(+l.c).toFixed(2)}" class="${S.ov[g+'.'+l.k]?.c!=null?'ed':''}" aria-label="Costo unitario"></td><td class="n">${f2(l.q*l.c)}</td><td class="src">${esc(l.s)}</td></tr>`}}
+ h+=`<tr class="gh"><td colspan="5">Total materiales</td><td class="n">${f2(c.mat)}</td><td></td></tr></tbody>`;
+ const a=document.activeElement,k=a&&a.dataset&&a.dataset.ov?[a.dataset.ov,a.dataset.w]:null;
+ if(k&&$('#bom').contains(a))return; // no redibujar mientras se edita
+ $('#bom').innerHTML=h}
+function renderCasc(c){const r=(l,p,v,cls='')=>`<tr class="${cls}"><td>${l}</td><td class="n">${p}</td><td class="n">${f2(v)}</td></tr>`,pi=k=>`<input data-p="${k}" type="number" step="any" value="${P[k]}" aria-label="%"> %`;
+ const a=document.activeElement;if(a&&$('#casc').contains(a))return;
+ $('#casc').innerHTML='<thead><tr><th>Concepto</th><th class="n">Factor</th><th class="n">US$</th></tr></thead><tbody>'+
+ r('Materiales (lista de equipos)','',c.mat)+r('Kit de conexión KIT-CO',pi('kit'),c.kit)+r('Costo de suministro','',c.cost,'st')+r('Venta de suministro (costo ÷ (1 − margen))',pi('mSum'),c.vSum,'st')+
+ r('Ingeniería, diseño y control de calidad',pi('ing'),c.ing)+(c.pr?r(`Programación PLC/HMI (${f0(c.prog)} h)`,'',c.pr):'')+r(`Mano de obra: ${P.tecs} téc. × ${c.dias} días × S/ ${P.tecDia}`,`${f0(c.hh)} HH`,c.mo)+r('Embalaje','',c.emb)+r('Otros imprevistos',pi('imp'),c.imp)+r('Subtotal 1','',c.s1,'st')+r('Gastos administrativos e indirectos',pi('gg'),c.gg)+r('Subtotal 2','',c.s2,'st')+r('Venta de servicios (utilidad)',pi('uSer'),c.vSer,'st')+
+ (c.dsc?r('Descuento de negociación',P.dscto+' %',-c.dsc):'')+r('Total sin IGV','',c.total,'big')+r('IGV 18 %','',c.total*P.igv)+r('Total con IGV','',c.total*(1+P.igv),'big')+'</tbody>'}
+function renderRefs(c){const all=[...REFS.map(r=>({t:r[0],v:r[1],s:r[2]})),{t:'Esta cotización: '+(S.meta.nombre||'tablero'),v:c.total,s:'Venta sin IGV',me:1}].sort((a,b)=>a.v-b.v),M=Math.max(...all.map(r=>r.v));
+ $('#refs').innerHTML=all.map(r=>`<div class="r ${r.me?'me':''}"><span>${esc(r.t)}<br><span class="src">${esc(r.s)}</span></span><span class="n" style="text-align:right">${usd(r.v)}</span><div class="bar"><span style="width:${(r.v/M*100).toFixed(1)}%"></span></div></div>`).join('')}
+function scope(){return S.b.filter(b=>b.t!=='main').map(b=>{const n=+b.n||1;const nm=b.name?` (${b.name})`:'';
+ if(b.t==='vfd'){const o=b.o||{};return `${n} × variador ${(VBR[o.marca]||VBR.acs580)[0]} ${b.hp} HP${o.duty==='h'?' servicio pesado':''}, ${HARM[o.harm||'n'][0].toLowerCase()}${o.out&&o.out!=='n'?', filtro '+(o.out==='sine'?'senoidal':'dv/dt'):''}${o.bypass?', bypass':''}${o.brake?', frenado dinámico':''}${nm}`}if(b.t==='inst'){const o=b.o||{};return 'Instrumentos: '+INST.filter(i=>+o[i[0]]).map(i=>i[1].toLowerCase()).join(', ')}if(['dol','yd','ss'].includes(b.t))return `${n} × ${TYPES[b.t].toLowerCase()} ${b.hp} HP${nm}`;if(b.t==='feeder')return `${n} × salida ${b.a||16} A${nm}`;if(b.t==='plc'){const o=b.o||{};return `PLC ${o.marca==='delta'?'Delta':o.marca==='ab'?'Allen-Bradley':'Siemens'} ${o.di||0} DI / ${o.do||0} DO / ${o.ai||0} AI / ${o.ao||0} AO${o.hmi?' con HMI 7"':''}`}if(b.t==='light')return `${b.n||4} circuitos de alumbrado y tomas`;if(b.t==='ats')return `Transferencia automática ${b.a||200} A`;return TYPES[b.t]+nm})}
+function paperData(c){const m=S.meta,mb=c.info[S.b.find(b=>b.t==='main')?.id]?.I;return{m,items:[['1','Suministro de '+(m.nombre||'tablero eléctrico')+', '+(m.V)+' V, '+(m.env==='INOX'?'gabinete inox':'envolvente '+m.env)+(+m.alt>1000?', diseñado para '+f0(m.alt)+' msnm':''),c.vSum*(1-P.dscto/100)],['2','Ingeniería, planos, armado, pruebas FAT, protocolos y embalaje',c.vSer*(1-P.dscto/100)]],sc:scope(),mb}}
+function renderPaper(c){const d=paperData(c),m=d.m,today=new Date().toLocaleDateString('es-PE',{day:'2-digit',month:'long',year:'numeric'});
+ $('#paper').innerHTML=`<div class="hd"><div class="plogo"><svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="fg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C8FF"/><stop offset="1" stop-color="#0A4BFF"/></linearGradient>
+<filter id="gl2" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<rect width="64" height="64" rx="15" fill="url(#fg2)"/>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M50.19 21.5A21 21 0 0 1 42.5 50.19"/><path d="M32 53A21 21 0 0 1 11 32"/><path d="M13.81 21.5A21 21 0 0 1 42.5 13.81"/></g>
+<path d="M22 46V18h15" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 12.5 43.5 18 35 23.5z" fill="#fff"/>
+<path d="M35.5 26 27 36.5h6L29.5 47 41.5 33H35L38.5 26z" fill="#FFD21A" stroke="#ff5a1a" stroke-width=".8" stroke-linejoin="round" filter="url(#gl2)"/></svg><div><h3>FASOR</h3><div style="color:#0A6CFF;font-size:13px;letter-spacing:.5px">Tableros eléctricos para minería</div></div></div><div style="text-align:right"><b>Cotización ${esc(m.cot)}</b><br>${esc(today)}</div></div>
+ <p><b>Cliente:</b> ${esc(m.cliente||'Por definir')}<br><b>Asunto:</b> ${esc(m.nombre||'Tablero eléctrico')}</p>
+ <p><b>Alcance:</b> interruptor general ${d.mb?f0(pick(MCCB,d.mb)[0])+' A':''}; ${esc(d.sc.join('; '))}.</p>
+ <table><thead><tr><th>Ítem</th><th>Descripción</th><th class="n">US$</th></tr></thead><tbody>${d.items.map(i=>`<tr><td>${i[0]}</td><td>${esc(i[1])}</td><td class="n">${f2(i[2])}</td></tr>`).join('')}
+ <tr class="tot"><td></td><td>Total sin IGV</td><td class="n">${f2(c.total)}</td></tr><tr><td></td><td>IGV 18 %</td><td class="n">${f2(c.total*P.igv)}</td></tr><tr class="tot"><td></td><td>Total con IGV</td><td class="n">${f2(c.total*(1+P.igv))}</td></tr></tbody></table>
+ <p style="font-size:14px;margin-top:16px"><b>Condiciones:</b> precios en dólares americanos, no incluyen IGV. Validez de la oferta: ${esc(+S.meta.val||15)} días. Forma de pago: 50 % de adelanto y 50 % contra entrega. Plazo: 3 a 5 semanas tras la orden de compra y la aprobación de planos. Garantía: 12 meses contra defectos de fabricación. Entrega en Lima; transporte a obra y puesta en marcha se cotizan aparte.</p>`}
+function paperText(c){const d=paperData(c);return `FASOR · Tableros eléctricos para minería\nCotización ${d.m.cot}\nCliente: ${d.m.cliente||'Por definir'}\nAsunto: ${d.m.nombre}\n\nAlcance:\n- ${d.sc.join('\n- ')}\n\n`+d.items.map(i=>`${i[0]}. ${i[1]}: US$ ${f2(i[2])}`).join('\n')+`\n\nTotal sin IGV: US$ ${f2(c.total)}\nIGV 18 %: US$ ${f2(c.total*P.igv)}\nTotal con IGV: US$ ${f2(c.total*(1+P.igv))}\n\nCondiciones: precios en USD sin IGV. Validez ${+S.meta.val||15} días. Pago 50 % adelanto, 50 % contra entrega. Plazo 3 a 5 semanas tras OC y aprobación de planos. Garantía 12 meses. Entrega en Lima.`}
+// ===== unifilar =====
+function drawSLD(){const s=$('#sld'),W=s.clientWidth||600,H=s.clientHeight||380,sm=W<520,V=S.meta.V,c=lastCalc;
+ const ink='var(--ink)',mu='var(--mute)',cu='var(--cu)',or='var(--or)';
+ const br=S.b.filter(b=>['dol','yd','ss','vfd','feeder','light','spd'].includes(b.t));const plc=S.b.find(b=>b.t==='plc'),ats=S.b.find(b=>b.t==='ats'),met=S.b.find(b=>b.t==='meter'),mb=S.b.find(b=>b.t==='main');
+ const x0=sm?34:56,busY=sm?150:160,right=W-(plc?(sm?20:130):24);let g='';
+ const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o} fill="${ink}" font-family="Inter" font-size="${sm?11:13}">${esc(t)}</text>`;
+ // acometida
+ if(ats){g+=`<path d="M${x0-14} 22V48M${x0+14} 22V48" stroke="${ink}" stroke-width="2"/><rect x="${x0-26}" y="48" width="52" height="22" rx="3" fill="var(--pan)" stroke="${ink}" stroke-width="2"/>`+T(x0-16,63,'ATS','font-weight="600"')+T(x0+30,20,'Red / Grupo');g+=`<path d="M${x0} 70V84" stroke="${ink}" stroke-width="2"/>`}
+ else{g+=`<path d="M${x0} 18V84" stroke="${ink}" stroke-width="2"/>`+T(x0+10,24,'Red 3φ '+V+' V 60 Hz')}
+ const mA=mb?pick(MCCB,c.info[mb.id]?.I||0)[0]:0;
+ g+=`<path d="M${x0} 84l12 -16M${x0} 98V${busY}" stroke="${ink}" stroke-width="2"/><path d="M${x0-4} 80l8 8M${x0+4} 80l-8 8" stroke="${ink}" stroke-width="1.6"/>`+T(x0+16,96,(mA>1000?'ACB ':'ITM ')+mA+' A','font-weight="600"');
+ if(met){g+=`<path d="M${x0} 126H${x0+22}" stroke="${mu}" stroke-width="1.5"/><circle cx="${x0+36}" cy="126" r="13" fill="var(--pan)" stroke="${ink}" stroke-width="1.6"/>`+T(x0+28,130,'kWh','font-size="10"')}
+ g+=`<path d="M${x0-6} ${busY}H${right}" stroke="${cu}" stroke-width="6" stroke-linecap="round"/>`;
+ if(plc){const px=W-(sm?96:118),py=sm?36:30;g+=`<rect x="${px}" y="${py}" width="${sm?78:100}" height="${sm?40:52}" rx="5" fill="var(--pan)" stroke="${or}" stroke-width="2"/>`+T(px+10,py+(sm?17:22),'PLC','font-weight="700"')+T(px+10,py+(sm?32:40),(plc.o||{}).hmi?'+ HMI':'control','fill="var(--mute)"');
+  if(br.length)g+=`<path d="M${px+40} ${py+(sm?40:52)}V${busY-26}H${Math.min(right-10,px)}" fill="none" stroke="${or}" stroke-width="1.5" stroke-dasharray="5 4"/>`+(sm?'':T(px-8,busY-32,'señales','fill="var(--mute)" text-anchor="end" font-size="11"'))}
+ const N=br.length,maxN=sm?6:Math.max(4,Math.floor((right-x0-40)/62)),show=br.slice(0,maxN),sp=(right-x0-30)/Math.max(1,show.length);
+ show.forEach((b,i)=>{const x=x0+40+sp*i+sp/2-10,y=busY,isNew=!drawn.has(b.id);const n=+b.n||1;let h=`<path d="M${x} ${y}V${y+26}l10 -14M${x} ${y+40}V${y+58}" stroke="${ink}" stroke-width="2" fill="none"/><path d="M${x-4} ${y+22}l8 8M${x+4} ${y+22}l-8 8" stroke="${ink}" stroke-width="1.5"/>`;
+  const box=SHORT[b.t];if(b.t!=='feeder'&&b.t!=='spd'){h+=`<rect x="${x-20}" y="${y+58}" width="40" height="28" rx="4" fill="var(--pan)" stroke="${b.t==='vfd'||b.t==='ss'?or:ink}" stroke-width="2"/>`+T(x,y+77,box,'text-anchor="middle" font-weight="700" font-size="12"')+`<path d="M${x} ${y+86}V${y+106}" stroke="${ink}" stroke-width="2"/>`}
+  else h+=`<path d="M${x} ${y+58}V${y+106}" stroke="${ink}" stroke-width="2"/>`;
+  const ly=y+124;
+  if(['dol','yd','ss','vfd'].includes(b.t)){h+=`<circle cx="${x}" cy="${ly}" r="18" fill="var(--pan)" stroke="${ink}" stroke-width="2"/>`+T(x,ly+5,'M','text-anchor="middle" font-weight="700" font-size="15"')+T(x,ly+38,(b.hp||0)+' HP','text-anchor="middle" font-weight="600"')}
+  else if(b.t==='spd'){h+=`<path d="M${x} ${y+106}V${ly}M${x-14} ${ly}H${x+14}M${x-9} ${ly+6}H${x+9}M${x-4} ${ly+12}H${x+4}" stroke="${ink}" stroke-width="2"/>`+T(x,ly+38,'SPD','text-anchor="middle" font-weight="600"')}
+  else if(b.t==='light'){h+=`<circle cx="${x}" cy="${ly}" r="14" fill="var(--pan)" stroke="${ink}" stroke-width="2"/><path d="M${x-10} ${ly-10}l20 20M${x+10} ${ly-10}l-20 20" stroke="${ink}" stroke-width="1.5"/>`+T(x,ly+38,(b.n||4)+' circ.','text-anchor="middle" font-weight="600"')}
+  else{h+=`<path d="M${x-7} ${y+100}L${x} ${y+112}L${x+7} ${y+100}" fill="none" stroke="${ink}" stroke-width="2"/>`+T(x,ly+38,(b.a||16)+' A','text-anchor="middle" font-weight="600"')}
+  if(n>1)h+=`<rect x="${x+14}" y="${y+44}" width="28" height="18" rx="9" fill="${or}"/><text x="${x+28}" y="${y+57}" text-anchor="middle" fill="#fff" font-family="Inter" font-weight="700" font-size="12">×${n}</text>`;
+  if(sp>58&&b.name)h+=T(x,ly+54,String(b.name).slice(0,Math.floor(sp/7)),'text-anchor="middle" fill="var(--mute)" font-size="12"');
+  g+=`<g class="${isNew?'nw':''}" style="animation-delay:${isNew?i*60:0}ms">${h}</g>`;drawn.add(b.id)});
+ if(N>show.length)g+=T(right-4,busY+20,'+'+(N-show.length)+' más','text-anchor="end" fill="var(--or)" font-weight="700"');
+ if(!N)g+=T(x0+40,busY+60,'Agrega motores o salidas para verlos aquí','fill="var(--mute)"');
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
+ $('#cap').textContent=`${S.meta.nombre||'Tablero'} · ${N} salidas · ${c?c.lines.find(l=>l.k==='gb')?.d.split(' ').slice(0,3).join(' '):''}`}
+const ro=new ResizeObserver(()=>{view==='sld'&&drawSLD()});ro.observe($('#fig'));
+// ===== eventos =====
+const PALS=[['dol','Arranque directo',{n:1,hp:5}],['yd','Estrella-triángulo',{n:1,hp:30}],['ss','Arrancador suave',{n:1,hp:50}],['vfd','Variador',{n:1,hp:50,o:{marca:'acs580',duty:'n',harm:'r',out:'n',comm:'hw'}}],['feeder','Salida / alimentador',{n:1,a:32}],['plc','PLC y HMI',{o:{marca:'siemens',di:16,do:10,ai:2,ao:0,hmi:true}}],['ats','Transferencia',{a:200}],['meter','Medición',{o:{modbus:true}}],['spd','Supresor',{}],['light','Alumbrado y tomas',{n:6,o:{kva:0}}],['inst','Instrumentos',{o:{ph:1,lvl:1,dp:1,flow:1,temp:1}}]];
+$('#pal').innerHTML=PALS.map((p,i)=>`<button data-add="${i}"><i>+</i> ${p[1]}</button>`).join('');
+const EXS=['Arrancador suave 60 HP + válvula 1 HP, PLC + HMI, 4 500 msnm','Variador 50 HP 440 V con reactancia y filtro dv/dt, autosoportado','3 bombas de 15 HP arranque directo, supresor y medidor','Tablero de distribución 400 A con 8 salidas de 63 A y 4 de 125 A'];
+$('#ex').innerHTML=EXS.map(e=>`<button class="chip" data-ex="${esc(e)}">${esc(e)}</button>`).join('');
+document.addEventListener('click',e=>{const t=e.target.closest('button,[role=tab]');if(!t)return;
+ if(t.dataset.tab){$$('[role=tab]').forEach(x=>x.setAttribute('aria-selected',x.dataset.tab===t.dataset.tab));$$('[data-pane]').forEach(p=>p.classList.toggle('hide',p.dataset.pane!==t.dataset.tab));try{localStorage.setItem('fasor:tab',t.dataset.tab)}catch(_){}}
+ if(t.dataset.add){snap();const p=PALS[+t.dataset.add];S.b.push({id:nid(),t:p[0],name:'',...JSON.parse(JSON.stringify(p[2]))});renderBlocks();renderAll()}
+ if(t.dataset.del){snap();S.b=S.b.filter(b=>b.id!==t.dataset.del);renderBlocks();renderAll()}
+ if(t.dataset.ex){$('#desc').value=t.dataset.ex}
+ if(t.dataset.rmx){snap();S.x=S.x.filter(x=>x.k!==t.dataset.rmx);renderAll()}
+ if(t.dataset.addx){const r=JSON.parse(t.dataset.addx);snap();S.x.push({k:'x'+Date.now(),d:r[1],m:r[0],q:1,c:r[2],s:r[3]||L});renderAll();$('#qMsg').textContent='Agregado: '+r[0]}});
+$('#undoBtn').onclick=undo;function undo(){const h=hist.pop();if(!h)return;S=JSON.parse(h);renderMeta();renderBlocks();renderAll()}
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+$('#clrBtn').onclick=()=>{snap();S.b=[{id:nid(),t:'main',a:0,o:{fases:true}}];S.x=[];S.ov={};renderBlocks();renderAll()};
+$('#rstOv').onclick=()=>{snap();S.ov={};document.activeElement.blur();renderAll()};
+let rT;const later=()=>{clearTimeout(rT);rT=setTimeout(renderAll,120)};
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
+ if(d.b){const b=S.b.find(x=>x.id===d.b);if(!b)return;let v=t.type==='checkbox'?t.checked:t.type==='number'?(t.value===''?'':+t.value):t.value;if(d.f.startsWith('o.')){b.o=b.o||{};b.o[d.f.slice(2)]=v}else b[d.f]=v;later()}
+ else if(d.m){S.meta[d.m]=t.value;later()}
+ else if(d.p){P[d.p]=t.value===''?(d.p==='dias'?'':DEFP[d.p]):+t.value;later()}
+ else if(d.ov){const o=S.ov[d.ov]=S.ov[d.ov]||{};o[d.w]=t.value===''?null:+t.value;t.classList.add('ed');later()}});
+document.addEventListener('focusout',e=>{if(e.target.dataset&&(e.target.dataset.ov||e.target.closest('#casc')))setTimeout(renderAll,0)});
+// ===== catálogo =====
+let CAT=null,catP=null;const BASE=JSON.parse(document.getElementById('base').textContent);
+async function getCat(){if(CAT)return CAT;if(catP)return catP;catP=(async()=>{$('#qMsg').textContent='Cargando catálogo ABB…';const r=await fetch('abb.json');const rd=r.body.getReader();let ch=[],n=0;for(;;){const{done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;$('#qMsg').textContent=`Cargando catálogo ABB… ${(n/1048576).toFixed(1)} MB`}const txt=new TextDecoder().decode(await new Blob(ch).arrayBuffer());CAT=JSON.parse(txt).map(r=>[...r,L,(r[0]+' '+r[1]).toLowerCase()]);$('#qMsg').textContent=`${f0(CAT.length)} códigos ABB listos`;return CAT})().catch(e=>{catP=null;$('#qMsg').textContent='No se pudo cargar el catálogo ABB; se busca solo en precios base.';return[]});return catP}
+$('#q').addEventListener('focus',getCat);let qT;
+$('#q').addEventListener('input',()=>{clearTimeout(qT);qT=setTimeout(async()=>{const q=$('#q').value.toLowerCase().trim().split(/\s+/).filter(Boolean);if(!q.length){$('#res').innerHTML='';return}
+ const c=await getCat(),b=BASE.map(r=>[r[0],r[1],r[2],PB+' · '+r[3],(r[0]+' '+r[1]).toLowerCase()]);const out=[];for(const r of b.concat(c)){if(q.every(w=>r[4].includes(w))){out.push(r);if(out.length>=40)break}}
+ $('#res').innerHTML=out.length?out.map(r=>`<div><span><b>${esc(r[0])}</b> ${esc(r[1])}<br><span class="src">${esc(r[3])}</span></span><span class="n">${usd(r[2])}</span><button data-addx="${esc(JSON.stringify([r[0],r[1],r[2],r[3]]))}">Agregar</button></div>`).join(''):'<p class="src">Sin resultados.</p>'},200)});
+// ===== lectura con Claude y lector local =====
+const ALLOWED=Object.keys(TYPES).filter(t=>t!=='extra');
+function applyPlan(p,src){if(!p||!Array.isArray(p.bloques))throw new Error('formato');snap();
+ const bl=p.bloques.filter(b=>b&&ALLOWED.includes(b.t)).slice(0,40).map(b=>({id:nid(),t:b.t,n:Math.max(1,Math.min(99,+b.n||1)),hp:Math.max(0,Math.min(2000,+b.hp||0)),a:Math.max(0,Math.min(4000,+b.a||0)),name:String(b.name||'').slice(0,60),o:typeof b.o==='object'&&b.o?Object.fromEntries(Object.entries(b.o).slice(0,8).map(([k,v])=>[String(k).slice(0,12),typeof v==='boolean'?v:['marca','duty','harm','out','comm'].includes(k)?String(v).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10):+v||0])):{}}));
+ if(!bl.some(b=>b.t==='main'))bl.unshift({id:nid(),t:'main',a:0,o:{fases:true}});
+ S.b=bl;S.ov={};if(p.nombre)S.meta.nombre=String(p.nombre).slice(0,90);if([220,380,440,460,480].includes(+p.tension))S.meta.V=String(+p.tension);if(+p.msnm>=0)S.meta.alt=+p.msnm||0;if(['IP54','IP55','INOX'].includes(p.envolvente))S.meta.env=p.envolvente;
+ $('#aiNotes').innerHTML=(Array.isArray(p.notas)?p.notas.slice(0,8):[]).map(n=>`<li>${esc(n)}</li>`).join('')+`<li>${esc(src)}. Revisa los bloques abajo; todo se puede editar.</li>`;
+ renderMeta();renderBlocks();renderAll();$('#exNote').textContent=''}
+const PROMPT=(src,extra)=>`Eres ingeniero electricista de tableros de baja tensión en Perú. Convierte ${src} en bloques para cotizar el tablero.
+Responde SOLO con un objeto JSON con esta forma:
+{"nombre":"Tablero ...","tension":440,"msnm":0,"envolvente":"IP55","bloques":[{"t":"vfd","n":1,"hp":50,"a":0,"name":"Bomba 1","o":{"reactor":true,"dvdt":false}}],"notas":["..."]}
+Tipos de t: "main" interruptor general (a = amperios, 0 si no se indica); "dol" arranque directo; "yd" estrella-triángulo; "ss" arrancador suave; "vfd" variador (o.marca: weg, g120x, atv630, acs580, fc302, atv930, acs880 o pf755; o.duty "n" normal o "h" pesado para fajas, chancadoras, molinos, winches; o.harm "n", "r" reactancia, "p" filtro pasivo, "18" 18 pulsos o "afe"; o.out "n", "dvdt" o "sine"; o.bypass, o.brake true/false; o.comm "hw", "mb", "pn" o "eip"); "feeder" salida con interruptor (a = amperios, n = cantidad); "plc" (o.marca "ab" Allen-Bradley, "siemens" o "delta", o.di, o.do, o.ai, o.ao números, o.hmi true/false); "ats" transferencia automática (a); "meter" multimedidor (o.modbus); "spd" supresor de transitorios; "light" alumbrado y tomacorrientes (n = circuitos, o.kva transformador seco o 0); "inst" instrumentos de campo (o.ph, o.lvl, o.dp, o.flow, o.temp, o.cond, o.val, o.vib, o.gas = cantidades).
+Potencia de motores en HP (kW × 1.341). Agrupa motores iguales con n. tension = voltios entre fases (220, 380, 440, 460 o 480). envolvente: "IP54", "IP55" o "INOX". Si falta un dato usa un valor típico y dilo en notas. notas: hasta 6 frases cortas en español con lo leído y lo supuesto.${extra?'\nIndicaciones del usuario: '+extra:''}`;
+let ctl=null;
+function errMsg(e){return{not_granted:'No se autorizó el uso de la IA en esta página.',rate_limited:'Demasiadas consultas seguidas; intenta en un momento.',image_rejected:'La imagen no se pudo leer; prueba con PNG o JPG más pequeño.',invalid_json:'La respuesta no vino en el formato esperado; vuelve a intentar.',session_expired:'Tu sesión expiró; vuelve a ingresar.',cancelled:'Detenido.',images_unavailable:'Esta vista no puede enviar imágenes a Claude.'}[e&&e.code]||'No se pudo completar la lectura. Intenta de nuevo o usa Armar.'}
+async function ask(input,opts,msgEl,btn,src){if(!sample){msgEl.textContent='La lectura con IA no está disponible en esta vista. Usa el lector rápido o Armar.';msgEl.classList.add('err');return}
+ ctl=new AbortController();btn.disabled=true;$('#stopBtn').classList.toggle('hide',msgEl.id!=='upMsg');msgEl.classList.remove('err');msgEl.textContent='Leyendo… suele tardar entre 20 y 60 segundos.';
+ try{const p=await sample.json(input,{...opts,signal:ctl.signal,onText:({text})=>{msgEl.textContent='Escribiendo la lista de bloques… '+text.length+' caracteres'}});applyPlan(p,src);msgEl.textContent='Listo: '+(p.bloques||[]).length+' bloques leídos.'}
+ catch(e){msgEl.textContent=errMsg(e);msgEl.classList.add('err');if(e&&(e.code==='not_granted'||e.code==='sampling_disabled'))sample=null}
+ finally{btn.disabled=false;$('#stopBtn').classList.add('hide')}}
+$('#stopBtn').onclick=()=>ctl&&ctl.abort();
+let imgs=[];
+async function loadPdf(){if(window.pdfjsLib)return;const ld=u=>new Promise((r,j)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=j;document.head.append(s)});const B='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';await ld(B+'pdf.worker.min.js');await ld(B+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js'}
+async function pdfToImgs(f,max){await loadPdf();const doc=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const out=[];for(let i=1;i<=Math.min(doc.numPages,max);i++){$('#upMsg').textContent=`Convirtiendo página ${i} de ${Math.min(doc.numPages,max)}…`;const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),sc=Math.min(3,2200/Math.max(v0.width,v0.height)),v=pg.getViewport({scale:sc}),cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:cx,viewport:v}).promise;out.push(await new Promise(r=>cv.toBlob(r,'image/png')))}return out}
+async function takeFiles(fs){imgs=[];$('#thumbs').innerHTML='';$('#upMsg').classList.remove('err');const max=4;
+ for(const f of fs){try{if(f.type==='application/pdf')imgs.push(...await pdfToImgs(f,max-imgs.length));else if(/^image\//.test(f.type))imgs.push(f)}catch(e){$('#upMsg').textContent='No se pudo abrir '+f.name+'.';$('#upMsg').classList.add('err')}if(imgs.length>=max)break}
+ imgs=imgs.slice(0,max);for(const b of imgs){const im=document.createElement('img');im.src=URL.createObjectURL(b);im.alt='Página del plano';$('#thumbs').append(im)}
+ $('#readBtn').disabled=!imgs.length;if(imgs.length)$('#upMsg').textContent=imgs.length+' imagen(es) lista(s). Pulsa Leer plano y cotizar.'}
+$('#file').onchange=e=>takeFiles([...e.target.files]);
+const dz=$('#drop');['dragenter','dragover'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.add('hov')}));['dragleave','drop'].forEach(k=>dz.addEventListener(k,e=>{e.preventDefault();dz.classList.remove('hov')}));dz.addEventListener('drop',e=>takeFiles([...e.dataTransfer.files]));
+$('#readBtn').onclick=()=>ask(PROMPT('el diagrama unifilar de las imágenes adjuntas (lee cada motor, potencia, arrancador, interruptores y tensión)',$('#upnote').value.trim()),{images:imgs},$('#upMsg'),$('#readBtn'),'Leído del plano por Claude');
+$('#txBtn').onclick=()=>{const t=$('#desc').value.trim();if(!t){$('#txMsg').textContent='Escribe o dicta una descripción primero.';return}if(!sample){localParse(t);return}ask(PROMPT('esta descripción: """'+t.slice(0,6000)+'"""'),{},$('#txMsg'),$('#txBtn'),'Interpretado por Claude')};
+$('#locBtn').onclick=()=>{const t=$('#desc').value.trim();if(t)localParse(t);else $('#txMsg').textContent='Escribe una descripción primero.'};
+function localParse(t){const T=t.toLowerCase().replace(/(\d),(\d)/g,'$1.$2');const p={bloques:[],notas:[]};p.msnm=0;const v=T.match(/\b(220|380|440|460|480)\s*v/);if(v)p.tension=+v[1];const al=T.match(/(\d[\d .]*)\s*msnm/);if(al)p.msnm=+al[1].replace(/[ .]/g,'');if(/inox/.test(T))p.envolvente='INOX';
+ const hasPlc=/plc/.test(T),seg=T.split(/[,;\n+:.](?!\d)|\s(?:y|más|mas|además)\s/);const tn=t.split(/[:\n]/)[0].trim();if(tn.length>3)p.nombre=tn.length>60?tn.slice(0,60).replace(/\s+\S*$/,'')+'…':tn;let ctxHP=null;
+ for(const s of seg){if(hasPlc&&!/plc/.test(s)&&/^\s*\d+\s*(entradas|salidas|di|do|ai|ao|señales)\b/.test(s)&&!/\d\s*a\b/.test(s))continue;let ty=/variador|vfd|vdf/.test(s)?'vfd':/suave|soft/.test(s)?'ss':/estrella|triángulo|triangulo|y-d|y-δ/.test(s)?'yd':/directo|dol/.test(s)?'dol':/plc/.test(s)?'plc':/transferencia|ats/.test(s)?'ats':/supresor|spd|transitori/.test(s)?'spd':/medidor|medición|medicion|analizador/.test(s)?'meter':/alumbrado|tomacorriente|tomas/.test(s)?'light':/salida|alimentador|derivad|circuito/.test(s)?'feeder':/general|principal|distribuci/.test(s)?'main':null;
+  const hp=s.match(/(\d+(?:\.\d+)?)\s*(hp|kw)/),aa=[...s.matchAll(/(\d+)\s*a\b/g)].map(m=>m[1]),a=aa.length?[0,aa[aa.length-1]]:null,q=s.match(/(?:^|\s)(\d+)\s*(?:x\s|×|motores|bombas|ventiladores|equipos|salidas|circuitos|agitadores|fajas|unidades|de\s+\d)/);
+  let H=hp?(+hp[1])*(hp[2]==='kw'?1.341:1):0;if(!ty&&H)ty='dol';if(!ty&&a&&q)ty='feeder';if(!ty)continue;
+  const b={t:ty,n:q?+q[1]:1,hp:Math.round(H*10)/10,a:a?+a[1]:0,name:''};
+  if(ty==='plc'){const n=r=>{const m=T.match(r);return m?+m[1]:0};b.o={marca:/delta/.test(s)?'delta':'siemens',di:n(/(\d+)\s*(?:di|entradas? digital|entradas)/),do:n(/(\d+)\s*(?:do|salidas? digital|salidas)/),ai:n(/(\d+)\s*(?:ai|analógicas de entrada|entradas? anal)/),ao:n(/(\d+)\s*(?:ao|salidas? anal)/),hmi:/hmi|pantalla/.test(T)};if(!b.o.di&&!b.o.do){b.o.di=16;b.o.do=10;p.notas.push('PLC sin cantidad de señales: se asumió 16 DI y 10 DO.')}b.n=1}
+  if(ty==='vfd')b.o={marca:/powerflex|allen|rockwell/.test(T)?'pf755':/acs880/.test(T)?'acs880':/abb|acs580/.test(T)?'acs580':/weg/.test(T)?'weg':/siemens|g120/.test(T)?'g120x':/danfoss/.test(T)?'fc302':/schneider|altivar/.test(T)?'atv630':'acs580',duty:/pesado|faja|chancadora|molino|winche|izaje/.test(s)?'h':'n',harm:/18 ?pulsos/.test(T)?'18':/afe|bajo arm/.test(T)?'afe':/filtro (pasivo|de arm)/.test(T)?'p':H>=30||/reactanc/.test(s)?'r':'n',out:/senoidal/.test(T)?'sine':/dv\/dt/.test(T)?'dvdt':'n',bypass:/bypass/.test(T),brake:/fren|winche|izaje/.test(s),comm:/profinet/.test(T)?'pn':/ethernet\/?ip/.test(T)?'eip':/modbus/.test(T)?'mb':'hw'};if(ty==='meter')b.o={modbus:/modbus|comunic/.test(s)};if(ty==='light'){b.n=q?+q[1]:6;b.o={kva:0}}
+  if(['dol','yd','ss','vfd'].includes(ty)&&!H){b.hp=ctxHP||10;p.notas.push(TYPES[ty]+' sin potencia: se asumieron '+b.hp+' HP.')}if(H)ctxHP=b.hp;if(ty==='feeder'&&!b.a)b.a=32;if(ty==='feeder'&&aa.length>1)p.bloques.push({t:'main',a:+aa[0],n:1,name:''});if(ty==='main'&&!a)continue;
+  p.bloques.push(b)}
+ if(!p.bloques.length){$('#txMsg').textContent='No reconocí equipos. Menciona tipo y potencia, por ejemplo “2 bombas de 30 HP con variador”.';$('#txMsg').classList.add('err');return}
+ $('#txMsg').classList.remove('err');$('#txMsg').textContent='Lector rápido: '+p.bloques.length+' bloques.';applyPlan(p,'Interpretado con el lector rápido (sin IA)')}
+// ===== copiar y descargar =====
+$('#cpBtn').onclick=async()=>{try{await navigator.clipboard.writeText(paperText(lastCalc));$('#cpMsg').textContent='Copiado.'}catch(e){$('#cpMsg').textContent='No se pudo copiar; selecciona el texto de la propuesta.'}};
+function csv(){const c=lastCalc,q=v=>'"'+String(v).replace(/"/g,'""')+'"';return 'Grupo;Descripción;Modelo;Cant.;Costo unit. US$;Subtotal US$;Fuente\n'+c.lines.map(l=>[(S.b.find(b=>b.id===l.g)?TYPES[S.b.find(b=>b.id===l.g).t]:l.g==='gab'?'Gabinete':'Adicional'),l.d,l.m,l.q,l.c.toFixed(2),(l.q*l.c).toFixed(2),l.s].map(q).join(';')).join('\n')+`\n;;;;Total materiales;${c.mat.toFixed(2)};\n;;;;Total venta sin IGV;${c.total.toFixed(2)};`}
+$('#csvBtn').onclick=async()=>{try{await dl.save({filename:(S.meta.cot||'fasor')+'-materiales.csv',data:'﻿'+csv()})}catch(e){}};
+$('#dlBtn').onclick=async()=>{const h=`<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Cotización ${esc(S.meta.cot)}</title><style>body{font:15px/1.5 Arial,sans-serif;max-width:820px;margin:32px auto;color:#1c1f23}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #ddd;padding:6px;text-align:left}.n{text-align:right}.hd{display:flex;justify-content:space-between;border-bottom:3px solid #0A6CFF;margin-bottom:12px}.tot td{font-weight:700}</style><body>${$('#paper').innerHTML}</body></html>`;try{await dl.save({filename:(S.meta.cot||'fasor')+'-propuesta.html',data:h})}catch(e){}};
+// ===== capacidades =====
+(async()=>{if(!window.claude)return;try{sample=await claude.use('sample');if(sample){const lim=await sample.limits().catch(()=>null);if(!lim||!lim.images){$('#upMsg').textContent='Esta vista no puede leer imágenes; usa Describir o Armar.'}}}catch(e){}})();
+if(STANDALONE){dl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:/\.csv$/.test(filename)?'text/csv':'text/html'}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}};$('#csvBtn').classList.remove('hide');$('#dlBtn').classList.remove('hide');$('#upMsg').textContent='La lectura de planos con IA está disponible en la versión en línea. Aquí usa Guíame, Describir (lector rápido) o Armar.'}
+(async()=>{if(!window.claude)return;try{dl=await claude.use('downloads');if(dl){$('#csvBtn').classList.remove('hide');$('#dlBtn').classList.remove('hide')}}catch(e){}})();
+(async()=>{if(!window.claude)return;try{dict=await claude.use('dictation');if(!dict)return;const b=$('#micBtn');b.classList.remove('hide');let on=false;
+ dict.onFinal(({text})=>{const d=$('#desc');d.value=(d.value?d.value.trimEnd()+' ':'')+text});dict.onState(({state})=>{on=state==='listening';b.setAttribute('aria-pressed',on);b.textContent=on?'■ Detener dictado':'Dictar por voz'});
+ b.onclick=()=>{if(on){dict.stop().catch(()=>{});return}dict.start().catch(e=>{if(e&&e.code==='not_granted')b.classList.add('hide')})}}catch(e){}})();
+// ===== asistente minero (Guíame) =====
+const IC={drop:'M20 5C14 14 10 19 10 24a10 10 0 0 0 20 0c0-5-4-10-10-19Z',mount:'M3 33 15 13l6 9 4-5 12 16ZM15 13l3 5',gear:'M20 13a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5',bulb:'M20 5a10 10 0 0 0-6 18c1 1 2 3 2 5h8c0-2 1-4 2-5a10 10 0 0 0-6-18ZM16 32h8M17 36h6',snow:'M20 4v32M6 12l28 16M6 28l28-16M16 6l4 4 4-4M16 34l4-4 4 4',fan:'M20 20m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M20 17c-2-6 0-11 5-11 3 5-1 9-5 11ZM23 21c6-1 10 2 9 7-5 2-8-3-9-7ZM17 22c-4 5-9 6-11 2 2-5 7-4 11-2Z',belt:'M10 26a5 5 0 1 0 0-10 5 5 0 0 0 0 10Zm20 0a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM10 16h20M10 26h20M14 12h4v4M22 10h5v6',tank:'M8 14h22a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4v-8a4 4 0 0 1 4-4ZM12 30v4M28 30v4M20 14V8h6',crush:'M6 8h28L24 24h-8ZM16 24l-4 10M24 24l4 10M14 30h12',mix:'M8 10h24v22a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3ZM20 4v22M14 26h12M14 22l6 4 6-4',lift:'M9 5h22v30H9ZM20 5v30M14 16l-2 3h4ZM26 19l-2-3-2 3',winch:'M8 30a8 8 0 1 0 16 0 8 8 0 0 0-16 0ZM16 30h0M24 30h10V6M34 6l-4 4M16 22V8h10',plug:'M14 4v8M26 4v8M10 12h20v6a10 10 0 0 1-20 0ZM20 28v8',screen:'M5 7h30v20H5ZM15 33h10M20 27v6M10 22l6-6 5 4 8-8',gauge:'M6 28a14 14 0 1 1 28 0M20 28l7-9M10 28h20',bolt:'M23 3 9 22h10l-3 15 15-20H20Z',gen:'M6 12h28v18H6ZM10 30v4M30 30v4M20 16a5 5 0 1 0 0 10M20 21h4',wave:'M4 22c4-5 8-5 12 0s8 5 12 0 6-4 8-2M4 30c4-5 8-5 12 0s8 5 12 0 6-4 8-2',flag:'M3 33 15 13l6 9 4-5 12 16ZM25 17V5l7 3-7 3',roof:'M4 16 20 6l16 10M8 14v20h24V14',sun:'M20 14a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM20 4v5M20 31v5M4 20h5M31 20h5M9 9l3 3M28 28l3 3M9 31l3-3M28 12l3-3',salt:'M20 5v20M12 13l8-8 8 8M8 31c3-3 6-3 9 0s6 3 9 0 5-2 6-1',scrub:'M13 36V12a7 7 0 0 1 14 0v24M13 20h14M13 26h14M20 5V2M27 30h8v-6M5 30h8',wavef:'M4 20c3-8 6-8 9 0s6 8 9 0 6-8 9 0 4 6 5 4',filt:'M6 12h28v16H6ZM11 12v16M16 12v16M21 12v16M26 12v16',cable:'M4 20h8M28 20h8M12 14h16v12H12ZM16 14v12M24 14v12',bypass:'M4 26h32M10 26V12h20v14M16 12v-4M24 12v-4',brake:'M20 6a14 14 0 1 0 0 28 14 14 0 0 0 0-28ZM20 6v28M6 20h28',cool:'M8 8h24v24H8ZM14 14l12 12M26 14 14 26M20 12v16M12 20h16',heat:'M14 32c-4-6 4-8 0-14s4-8 0-12M22 32c-4-6 4-8 0-14s4-8 0-12M30 32c-4-6 4-8 0-14'};
+const ico=(k,s=40)=>`<svg width="${s}" height="${s}" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${IC[k]||IC.gear}"/></svg>`;
+const KINDS={vb:['Variador para bomba','drop','Agua, relaves, procesos y drenaje','n'],vv:['Variador para ventilador','fan','Ventilación de mina, extractores, sopladores','n'],vf:['Variador para faja, chancadora o molino','belt','Torque constante: arranca con carga','h'],vw:['Variador para winche o izaje','winch','Torque constante con frenado dinámico','h'],sc:['Lavador de gases','scrub','Ventilador, bombas de recirculación, dosificación, PLC e instrumentos'],ot:['Otro tablero minero','gear','Arrancadores, CCM, alumbrado y tomas']};
+const isV=k=>/^v/.test(k);
+const STEPSK={v:['Tipo','Motor','Variador','Energía','Lugar','Listo'],sc:['Tipo','Ventilador','Bombas','Control','Lugar','Listo'],ot:['Tipo','Equipos','Lugar','Extras','Listo'],'':['Tipo']};
+const stepsOf=k=>STEPSK[isV(k)?'v':k]||STEPSK[''];
+const LOADS=[['bomba','Bomba','drop','pump',[['Pequeña','drenaje',7.5],['Mediana','agua de proceso',30],['Grande','relaves',100]]],['faja','Faja transportadora','belt','conv',[['Corta','',10],['Mediana','',40],['Larga','overland',150]]],['chanc','Chancadora o molino','crush','heavy',[['Pequeña','',50],['Mediana','',150],['Grande','',300]]],['vent','Ventilador','fan','motor',[['Auxiliar','frente de avance',30],['Secundario','',75],['Principal','',200]]],['agit','Agitador','mix','mix',[['Pequeño','',10],['Mediano','',30],['Grande','',75]]],['comp','Compresora','tank','comp',[['Pequeña','',25],['Mediana','',75],['Grande','',150]]],['luces','Alumbrado y tomas','bulb','light',[['Pocos','',6],['Varios','',12],['Muchos','',24]]],['tomas','Salidas a otros tableros','plug','feeder',[['63 A','',63],['125 A','',125],['250 A','',250]]]];
+const LK=Object.fromEntries(LOADS.map(l=>[l[0],l]));
+const XTR=[['plc','PLC con pantalla','Automatiza y avisa fallas','screen'],['meter','Medidor de energía','Consumo, tensión y corriente','gauge'],['spd','Supresor de transitorios','Protege contra rayos y picos','bolt'],['ats','Transferencia a grupo','Cambia solo al grupo electrógeno','gen']];
+const PLACES=[['Costa','0 msnm',0,'wave'],['Sierra','3 000 msnm',3000,'mount'],['Mina','4 500 msnm',4500,'flag'],['Mina alta','5 000 msnm',5000,'flag']];
+const AMBS=[['Sala eléctrica','IP54, bajo techo','IP54','roof'],['Intemperie','IP55, lluvia y polvo','IP55','sun'],['Corrosivo','acero inoxidable','INOX','salt']];
+const CLIMAS=[['vent','Ventilación forzada','Lo más común','fan'],['heat','Ventilación y calefactor','Recomendado en altura: evita condensación','heat'],['ac','Aire acondicionado','Sala caliente o variadores grandes','cool'],['acheat','Aire y calefactor','Clima extremo','cool']];
+const COMMS=[['hw','Cableado'],['mb','Modbus TCP'],['pn','Profinet'],['eip','EtherNet/IP']];
+const HP_V=[25,50,75,100,150,200,250,300,400,500],HP_F=[10,20,30,50,75,100,150],HP_P=[5,7.5,10,15,20,30,40];
+const GL={main:'Corta y protege todo el tablero.',dol:'El motor arranca de golpe. Simple y económico para motores pequeños.',yd:'Arranca en dos pasos para no bajar la tensión de la red.',ss:'Sube la velocidad poco a poco, sin golpes en tuberías ni fajas.',vfd:'Controla la velocidad del motor y ahorra energía. Suele ser la pieza más cara del tablero.',feeder:'Un interruptor que protege el cable hacia otro equipo o tablero.',light:'Interruptores y un diferencial que protege a las personas de descargas.',plc:'La computadora del tablero: automatiza y la pantalla permite manejarlo.',ats:'Cambia sola al grupo electrógeno cuando se va la luz.',meter:'Muestra consumo, tensión y corriente.',spd:'Protege los equipos contra rayos y picos de tensión.',inst:'Sensores de campo que el PLC lee: pH, nivel, presión, caudal y temperatura.'};
+const WDEF={k:'',step:0,hp:100,n:1,marca:'acs880',duty:'n',harm:'r',dist:'n',bypass:false,brake:false,fan:50,fanSt:'vfd',pump:15,pumpN:2,pumpSt:'vfd',dos:2,agit:0,plc:'ab',hmi:true,inst:{ph:1,lvl:1,dp:1,flow:1,temp:1},loads:{},x:{plc:1,spd:1,meter:1},alt:4500,env:'IP55',clima:'heat',comm:'eip',V:'440'};
+if(!S.w||!('k' in S.w))S.w=JSON.parse(JSON.stringify(WDEF));
+const wder=()=>{const a=+S.w.alt||0;return a>1000?1+(a-1000)/10000:1};
+const vPrice=(hp,m,d)=>vfdCost(hp*wder()*(d==='h'?1.33:1))*(VBR[m]||VBR.acs580)[1];
+function hAdd(h,hp,vc){return h==='r'?60+8*hp:h==='p'?500+30*hp*wder():h==='18'?vc*.9:h==='afe'?vc:0}
+function oAdd(o,hp){return o==='dvdt'?Math.max(400,20*hp):o==='sine'?800+35*hp:0}
+function starter(kind,hp){if(kind==='pump')return hp<=15?'dol':'vfd';if(kind==='conv')return hp<=10?'dol':'vfd';if(kind==='comp')return hp<=10?'dol':'yd';if(kind==='heavy')return 'ss';if(kind==='mix')return hp<=10?'dol':'vfd';return hp<=10?'dol':hp<=75?'ss':'vfd'}
+function buildWiz(){const W=S.w,V=+W.V||440,bl=[{id:'w_main',t:'main',a:0,o:{fases:true},name:'Interruptor general'}],mining=W.k!=='ot';
+ const vo=x=>({marca:W.marca,duty:W.duty,harm:W.harm,out:W.dist,bypass:W.bypass,brake:W.brake,comm:W.comm,...x});
+ if(isV(W.k))bl.push({id:'w_vfd',t:'vfd',n:Math.max(1,+W.n||1),hp:+W.hp||50,name:{vb:'Bomba',vv:'Ventilador',vf:'Faja o chancadora',vw:'Winche'}[W.k],o:vo({duty:W.duty})});
+ if(W.k==='sc'){bl.push(W.fanSt==='vfd'?{id:'w_fan',t:'vfd',n:1,hp:+W.fan,name:'Ventilador del lavador',o:vo({duty:'n',bypass:false,brake:false})}:{id:'w_fan',t:'ss',n:1,hp:+W.fan,name:'Ventilador del lavador'});
+  const pn=+W.pumpN||1;bl.push({id:'w_pump',t:W.pumpSt,n:pn,hp:+W.pump,name:'Bombas de recirculación',o:W.pumpSt==='vfd'?vo({duty:'n',harm:'r',out:'n',bypass:false,brake:false}):{}});
+  if(+W.dos)bl.push({id:'w_dos',t:'dol',n:+W.dos,hp:.5,name:'Bombas dosificadoras',est:1});
+  if(+W.agit)bl.push({id:'w_agit',t:'dol',n:1,hp:+W.agit,name:'Agitador del tanque'});
+  const mot=1+pn+(+W.dos)+(+W.agit?1:0),ni=Object.values(W.inst).reduce((a,b)=>a+(+b||0),0),nv=(W.fanSt==='vfd'?1:0)+(W.pumpSt==='vfd'?pn:0);
+  bl.push({id:'w_plc',t:'plc',name:'Control del lavador',o:{marca:W.plc,di:6+4*mot,do:2+2*mot,ai:ni+nv+2,ao:nv+1,hmi:!!W.hmi}});
+  if(ni)bl.push({id:'w_inst',t:'inst',name:'Instrumentos del lavador',o:{...W.inst}})}
+ if(W.k==='ot'){let Il=0,mot=0,vf=0;for(const [k,e] of Object.entries(W.loads)){const L=LK[k];if(!L||!(e.q>0))continue;const sz=L[4][e.s||0],cus=+e.hp>0,v=cus?+e.hp:sz[2],nm=L[1]+(cus?'':' ('+sz[0].toLowerCase()+')'),kind=L[3];let b;
+   if(kind==='light')b={t:'light',n:Math.round(v)*e.q,o:{kva:0}};else if(kind==='feeder')b={t:'feeder',n:e.q,a:v};
+   else{const t=starter(kind,v);b={t,n:e.q,hp:v,o:t==='vfd'?vo({duty:kind==='conv'||kind==='heavy'?'h':'n',bypass:false,brake:false}):{}};mot+=e.q;if(t==='vfd')vf+=e.q;Il+=amps(v,V)*e.q}
+   bl.push({id:'w_'+k,name:nm,est:!cus,...b})}
+  if(W.x.plc)bl.push({id:'w_plc',t:'plc',name:'Control automático',est:1,o:{marca:W.plc,di:4+4*mot,do:2+2*mot,ai:vf,ao:vf,hmi:true}});
+  if(W.x.ats)bl.push({id:'w_ats',t:'ats',name:'Respaldo con grupo',a:pick(MCCB,Math.max(40,Il*1.25+40))[0]})}
+ if(mining||W.x.meter)bl.push({id:'w_meter',t:'meter',name:'Medidor',o:{modbus:true}});
+ if(mining||W.x.spd)bl.push({id:'w_spd',t:'spd',name:'Protección contra rayos'});
+ S.b=bl;Object.assign(S.meta,{V:String(V),alt:+W.alt||0,env:W.env,clima:W.clima});
+ const nm=isV(W.k)?`Tablero de variador ${W.hp} HP para ${({vb:'bomba',vv:'ventilador',vf:'faja o chancadora',vw:'winche'})[W.k]}`:W.k==='sc'?'Tablero de control para lavador de gases':'Tablero minero';
+ if(!S.meta.nombre||S.w.auto===S.meta.nombre){S.meta.nombre=nm;S.w.auto=nm}
+ $('#exNote').textContent='';renderMeta();renderBlocks();renderAll()}
+const tile=(attr,on,icon,t,d,pr)=>`<button class="tile${on?' on':''}" ${attr} aria-pressed="${!!on}">${icon?ico(icon):''}<b>${esc(t)}</b>${d?`<span>${esc(d)}</span>`:''}${pr?`<em>${esc(pr)}</em>`:''}</button>`;
+const chips=(f,opts,cur,num)=>`<div class="chips">${opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<button class="chip${String(cur)===String(v)?' on':''}" data-w="${f}" data-v="${v}" ${num?'data-num="1"':''}>${esc(l)}</button>`}).join('')}</div>`;
+const hdr=(t,h)=>`<h3>${t}</h3>${h?`<p class="hint">${h}</p>`:''}`;
+const sub=t=>`<h3 class="wsub">${t}</h3>`;
+const ctr=(f,v,min,max)=>`<span class="ctr"><button data-wc="${f}|-1|${min}|${max}" aria-label="Menos">−</button><output>${v}</output><button data-wc="${f}|1|${min}|${max}" aria-label="Más">+</button></span>`;
+function placeStep(W,withComm){return hdr('¿Dónde va el tablero?','La altura agranda los equipos y el ambiente define el gabinete y su climatización.')+`<div class="tiles">${PLACES.map(p=>tile(`data-w="alt" data-v="${p[2]}" data-num="1"`,+W.alt===p[2],p[3],p[0],p[1])).join('')}</div><label class="kn" style="margin-top:8px">Otra altura <input type="number" min="0" step="100" data-wf="alt" value="${esc(W.alt)}"> msnm</label>`+
+ sub('Ambiente')+`<div class="tiles">${AMBS.map(a=>tile(`data-w="env" data-v="${a[2]}"`,W.env===a[2],a[3],a[0],a[1])).join('')}</div>`+
+ sub('Climatización del gabinete')+`<div class="tiles">${CLIMAS.map(c=>tile(`data-w="clima" data-v="${c[0]}"`,W.clima===c[0],c[3],c[1],c[2])).join('')}</div>`+
+ sub('Tensión de la red')+chips('V',[['380','380 V'],['440','440 V'],['460','460 V'],['480','480 V']],W.V)+(withComm?sub('Comunicación con la sala de control')+chips('comm',COMMS,W.comm):'')}
+function renderWiz(){const W=S.w,st=W.step,ST=stepsOf(W.k);let h=`<div class="steps">${ST.map((s,i)=>`<button class="stp${i===st?' on':''}${i<st?' ok':''}" data-wstep="${i}" ${i>0&&!W.k?'disabled':''}><i>${i+1}</i>${s}</button>`).join('')}</div>`;const name=ST[st];
+ if(st===0)h+=hdr('¿Qué tablero necesitas?','Las preguntas siguientes son sobre las piezas que más pesan en el precio. Todo queda editable.')+`<div class="tiles">${Object.entries(KINDS).map(([k,v])=>tile(`data-wk="${k}"`,W.k===k,v[1],v[0],v[2])).join('')}</div>`;
+ else if(name==='Motor'){const p=vPrice(W.hp,W.marca,W.duty);h+=hdr('¿Qué motor mueve el variador?','La potencia define el tamaño del variador, que suele ser entre 40 y 65 % del costo de materiales.')+chips('hp',HP_V.map(x=>[x,x+' HP']),W.hp,1)+`<label class="kn" style="margin-top:8px">Otra potencia <input type="number" min="1" step="1" data-wf="hp" value="${esc(W.hp)}"> HP <small class="src">(kW × 1,34)</small></label>`+
+  sub('¿Cuántos motores iguales, cada uno con su variador?')+`<div class="lh" style="gap:12px">${ctr('n',W.n,1,8)}<span class="hint" style="margin:0">Variador ≈ ${usd(p)} cada uno</span></div>`+
+  sub('Tipo de carga')+`<div class="tiles">${tile('data-w="duty" data-v="n"',W.duty==='n','drop','Servicio normal','Bombas y ventiladores: el torque crece con la velocidad')}${tile('data-w="duty" data-v="h"',W.duty==='h','crush','Servicio pesado','Fajas, chancadoras, molinos, winches: un tamaño más de variador','+33 % de potencia')}</div>`}
+ else if(name==='Variador'){h+=hdr('¿Qué marca de variador?','En minería la marca suele exigirla el cliente por estandarización de repuestos. Precio estimado del variador para '+W.n+' × '+W.hp+' HP'+(W.duty==='h'?', servicio pesado':'')+'.')+`<div class="tiles">${Object.entries(VBR).map(([k,b])=>tile(`data-w="marca" data-v="${k}"`,W.marca===k,'',b[0],b[2],'≈ '+usd(vPrice(W.hp,k,W.duty)*W.n))).join('')}</div>`}
+ else if(name==='Energía'){const vc=vPrice(W.hp,W.marca,W.duty);h+=hdr('Calidad de energía y protección del motor','Estas opciones pueden sumar casi lo mismo que el variador. Pregunta al cliente si exige cumplir la norma IEEE 519 de armónicos.')+
+  `<div class="tiles">${Object.entries(HARM).map(([k,v])=>tile(`data-w="harm" data-v="${k}"`,W.harm===k,'wavef',v[0],v[1],k==='n'?'sin costo':'+ '+usd(hAdd(k,W.hp,vc)*W.n))).join('')}</div>`+
+  sub('¿A qué distancia está el motor del tablero?')+`<div class="tiles">${Object.entries(OUTF).map(([k,v])=>tile(`data-w="dist" data-v="${k}"`,W.dist===k,'cable',v[0],v[1],k==='n'?'sin costo':'+ '+usd(oAdd(k,W.hp)*W.n))).join('')}</div>`+
+  sub('Opciones')+`<div class="tiles">${tile('data-wt="bypass"',W.bypass,'bypass','Bypass','Permite operar el motor sin el variador si este falla')}${tile('data-wt="brake"',W.brake,'brake','Frenado dinámico','Para winches, izaje y cargas que bajan','+ '+usd((300+18*W.hp)*W.n))}</div>`}
+ else if(name==='Lugar')h+=placeStep(W,W.k!=='ot');
+ else if(name==='Ventilador')h+=hdr('¿Qué tan grande es el ventilador?','Es la carga más grande del lavador y casi siempre lleva variador para regular el tiro.')+chips('fan',HP_F.map(x=>[x,x+' HP']),W.fan,1)+`<label class="kn" style="margin-top:8px">Otra potencia <input type="number" min="1" data-wf="fan" value="${esc(W.fan)}"> HP</label>`+
+  sub('Arranque del ventilador')+`<div class="tiles">${tile('data-w="fanSt" data-v="vfd"',W.fanSt==='vfd','wavef','Variador','Regula el caudal y ahorra energía','≈ '+usd(vPrice(W.fan,W.marca,'n')))}${tile('data-w="fanSt" data-v="ss"',W.fanSt==='ss','fan','Arrancador suave','Más económico, velocidad fija','≈ '+usd(pick(PST,amps(W.fan,+W.V)*wder())[2]))}</div>`+
+  sub('Marca de variadores')+chips('marca',Object.entries(VBR).map(([k,b])=>[k,b[0]]),W.marca);
+ else if(name==='Bombas')h+=hdr('Bombas de recirculación','Mueven la solución lavadora. Lo habitual es una en operación y otra de respaldo.')+chips('pump',HP_P.map(x=>[x,x+' HP']),W.pump,1)+
+  sub('Cantidad')+`<div class="tiles">${[[1,'1 bomba','Sin respaldo'],[2,'2 bombas','1 en operación + 1 de respaldo'],[3,'3 bombas','2 en operación + 1 de respaldo']].map(x=>tile(`data-w="pumpN" data-v="${x[0]}" data-num="1"`,+W.pumpN===x[0],'drop',x[1],x[2])).join('')}</div>`+
+  sub('Arranque de las bombas')+`<div class="tiles">${[['dol','Directo','Simple, para bombas pequeñas'],['ss','Arrancador suave','Sin golpe de ariete'],['vfd','Variador','Regula caudal']].map(x=>tile(`data-w="pumpSt" data-v="${x[0]}"`,W.pumpSt===x[0],'',x[1],x[2])).join('')}</div>`+
+  sub('Bombas dosificadoras de reactivo (soda, cal)')+chips('dos',[[0,'Ninguna'],[1,'1'],[2,'2 (1 + respaldo)']],W.dos,1)+sub('Agitador del tanque de reactivo')+chips('agit',[[0,'No'],[3,'3 HP'],[5,'5 HP'],[10,'10 HP']],W.agit,1);
+ else if(name==='Control')h+=hdr('Control e instrumentos','El PLC y los instrumentos son la segunda partida más cara del lavador.')+`<div class="tiles">${[['ab','Allen-Bradley CompactLogix','Estándar en muchas minas','≈ US$ 3 800'],['siemens','Siemens S7-1200','Buena relación precio','≈ US$ 680'],['delta','Delta AS','Económico','≈ US$ 350']].map(x=>tile(`data-w="plc" data-v="${x[0]}"`,W.plc===x[0],'screen',x[1],x[2],x[3]+' CPU')).join('')}</div>`+
+  `<div class="tiles" style="margin-top:8px">${tile('data-wt="hmi"',W.hmi,'screen','Pantalla táctil HMI','Para operar desde la puerta del tablero')}</div>`+
+  sub('Instrumentos que suministras con el tablero')+`<div class="tiles">${INST.map(i=>tile(`data-wi="${i[0]}"`,+W.inst[i[0]],'gauge',i[1],i[4],'≈ '+usd(i[3]))).join('')}</div>`;
+ else if(name==='Equipos')h+=hdr('¿Qué vas a conectar?','Pulsa + por cada equipo. Si no sabes la potencia, elige el tamaño y usamos un valor típico (≈).')+`<div class="loads">${LOADS.map(L=>{const e=W.loads[L[0]]||{q:0,s:0,hp:''},u=L[3]==='light'?' circuitos':L[3]==='feeder'?' A':' HP';
+  return `<div class="ld${e.q?' on':''}"><div class="lh">${ico(L[2],34)}<b>${esc(L[1])}</b><span class="ctr"><button data-wq="${L[0]}|-1" aria-label="Quitar uno">−</button><output>${e.q}</output><button data-wq="${L[0]}|1" aria-label="Agregar uno">+</button></span></div>${e.q?`<div class="szs">${L[4].map((z,i)=>`<button class="chip${(e.s||0)===i&&!(+e.hp>0)?' on':''}" data-ws="${L[0]}|${i}">${esc(z[0])} <small>≈ ${z[2]}${u}${z[1]?' · '+esc(z[1]):''}</small></button>`).join('')}${L[3]==='light'||L[3]==='feeder'?'':`<label class="kn">Potencia real <input type="number" min="0" step="0.5" data-whp="${L[0]}" value="${esc(e.hp||'')}" placeholder="HP"></label>`}</div>`:''}</div>`}).join('')}</div>`;
+ else if(name==='Extras')h+=hdr('¿Algo más?','Cada extra se suma al precio al instante.')+`<div class="tiles">${XTR.map(x=>tile(`data-wx="${x[0]}"`,W.x[x[0]],x[3],x[1],x[2])).join('')}</div>`;
+ else if(name==='Listo'){const c=lastCalc||calc(),top=[...c.lines].sort((a,b)=>b.q*b.c-a.q*a.c).slice(0,5);h+=hdr('Tu tablero está listo',`Precio estimado <b>${usd(c.total)}</b> sin IGV, en un ${esc((c.lines.find(l=>l.k==='gb')||{}).d||'gabinete')}.`)+
+  `<p class="hint">Las cinco piezas que más pesan en el precio; confírmalas con el cliente:</p><ol class="top5">${top.map(l=>`<li><span>${esc(l.d)}${l.q>1?' × '+f0(l.q):''}</span><b>${usd(l.q*l.c)}</b><i style="width:${(l.q*l.c/c.mat*100).toFixed(1)}%"></i></li>`).join('')}</ol>`+
+  `<div class="row"><button class="pri" data-go="bomSec">Ver lista de materiales</button><button data-go="paperSec">Ver propuesta</button><button data-tab="mk">Ajustar a mano</button><button data-wreset="1">Empezar de nuevo</button></div>`}
+ if(name!=='Listo'&&W.k)h+=`<div class="row nav">${st?'<button data-wstep="'+(st-1)+'">Atrás</button>':''}<button class="pri" data-wstep="${st+1}">${st===ST.length-2?'Ver mi tablero':'Siguiente'}</button></div>`;
+ $('#wz').innerHTML=h}
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,W=S.w;let go=0;
+ if(d.wk){snap();const k=d.wk,keep={alt:W.alt,env:W.env,clima:W.clima,V:W.V,comm:W.comm,marca:W.marca};S.w=Object.assign(JSON.parse(JSON.stringify(WDEF)),keep,{k,step:1,auto:S.meta.nombre});if(isV(k)){S.w.duty=KINDS[k][3];S.w.brake=k==='vw';S.w.hp=k==='vv'?150:k==='vw'?75:100}if(k==='ot')S.w.loads={bomba:{q:2,s:1,hp:''},faja:{q:1,s:1,hp:''},luces:{q:1,s:0,hp:''}};go=1}
+ else if(d.w){snap();W[d.w]=d.num?+d.v:d.v;go=1}
+ else if(d.wt){snap();W[d.wt]=!W[d.wt];go=1}
+ else if(d.wi){snap();W.inst[d.wi]=+W.inst[d.wi]?0:1;go=1}
+ else if(d.wc){snap();const [f,s,mi,ma]=d.wc.split('|');W[f]=Math.max(+mi,Math.min(+ma,(+W[f]||0)+ +s));go=1}
+ else if(d.wq){snap();const [k,s]=d.wq.split('|'),o=W.loads[k]=W.loads[k]||{q:0,s:1,hp:''};o.q=Math.max(0,Math.min(20,o.q+ +s));go=1}
+ else if(d.ws){snap();const [k,i]=d.ws.split('|');W.loads[k].s=+i;W.loads[k].hp='';go=1}
+ else if(d.wx){snap();W.x[d.wx]=!W.x[d.wx];go=1}
+ else if(d.wstep&&!t.disabled){W.step=Math.max(0,Math.min(stepsOf(W.k).length-1,+d.wstep));renderWiz();$('#wz').scrollIntoView({block:'nearest'});save();return}
+ else if(d.wreset){snap();S.w=JSON.parse(JSON.stringify(WDEF));renderWiz();return}
+ else if(d.go){$('#'+d.go).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});return}
+ if(go){buildWiz();renderWiz()}});
+document.addEventListener('input',e=>{const ds=e.target.dataset||{};if(ds.whp){S.w.loads[ds.whp].hp=e.target.value;clearTimeout(rT);rT=setTimeout(buildWiz,300)}
+ if(ds.wf){const v=+e.target.value;if(!(v>=0))return;S.w[ds.wf]=v;clearTimeout(rT);rT=setTimeout(()=>{buildWiz();for(const b of $$(`#wz [data-w="${ds.wf}"]`))b.classList.toggle('on',+b.dataset.v===v)},350)}});
+
+// ===== cotización rápida =====
+const QK=[['vb','Bomba','Mueve agua o relaves','drop'],['vv','Ventilador','Lleva aire a la mina','fan'],['vf','Faja o chancadora','Transporta o tritura mineral','belt'],['vw','Winche','Sube y baja carga','winch'],['sc','Lavador de gases','Limpia los humos de planta','scrub']];
+const QS=[['Pequeño','Como una bomba de pozo',25,25,'S'],['Mediano','Lo más común en planta',75,50,'M'],['Grande','Planta concentradora',150,100,'L'],['Muy grande','Equipo principal de la mina',300,150,'XL']];
+const QL=[['Costa','Lima o cerca del mar',0,'wave'],['Sierra','Alrededor de 3 000 m',3000,'mount'],['Mina en altura','4 000 m o más',4500,'flag']];
+const QQ=[['k','¿Qué equipo vas a controlar?'],['z','¿De qué tamaño es?'],['l','¿Dónde se instalará?']];
+let qOpen=null;
+function qVal(i){const q=S.q||{};if(i===0){const k=QK.find(x=>x[0]===q.k);return k&&k[1]}if(i===1)return q.z!=null?QS[q.z][0]:'';return q.l!=null?QL[q.l][0]:''}
+function renderQuick(c){const q=S.q||{},el=$('#qs');if(!el)return;
+ const first=QQ.findIndex((x,i)=>!qVal(i)),open=qOpen??(first<0?-1:first);
+ const T=(a,on,ic,t,d,badge)=>`<button ${a} aria-pressed="${!!on}" class="qo${on?' on':''}">${badge?`<span class="qb">${badge}</span>`:''}${ic?ico(ic):''}<b>${esc(t)}</b><small>${esc(d)}</small></button>`;
+ const opts=[QK.map(k=>T(`data-qk="${k[0]}"`,q.k===k[0],k[3],k[1],k[2])),QS.map((z,i)=>T(`data-qz="${i}"`,q.z===i,'',z[0],z[1],z[4])),QL.map((l,i)=>T(`data-ql="${i}"`,q.l===i,l[3],l[0],l[1]))];
+ el.innerHTML=QQ.map((x,i)=>{const v=qVal(i);return `<div class="qq${i===open?' open':''}${v?' done':''}" data-qi="${i}"><button class="qh" data-qh="${i}" aria-expanded="${i===open}"><i>${v?'✓':i+1}</i><span>${x[1]}</span><em>${v?esc(v):'Elige una opción'}</em><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="qbody"><div class="qt">${opts[i].join('')}</div></div></div>`}).join('');
+ const r=$('#qr');if(!(q.k&&q.z!=null&&q.l!=null)){const n=QQ.filter((x,i)=>qVal(i)).length;r.innerHTML=`<div class="qempty"><div class="ring" style="--p:${n/3*100}"><span>${n}/3</span></div><b>Tu precio aparecerá aquí</b><span>Pasa el cursor o toca cada pregunta.</span></div>`;return}
+ c=c||lastCalc;const kn=QK.find(x=>x[0]===q.k);
+ const inc=q.k==='sc'?['Control automático con pantalla táctil','Sensores de nivel, caudal y acidez','Gabinete resistente al polvo, diseño y pruebas']:['Control de velocidad del motor','Protección contra fallas y rayos','Gabinete resistente al polvo, diseño y pruebas'];
+ r.innerHTML=`<div class="sm">${esc(kn[1])} · ${esc(QS[q.z][0].toLowerCase())} · ${esc(QL[q.l][0].toLowerCase())}</div><div class="big">${usd(c.total)}</div><div class="sm">Precio estimado sin IGV · S/ ${f0(c.total*P.tc)}</div>`+
+ `<ul>${inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
+ `<div class="row"><button class="pri" data-stab="paperSec">Ver mi propuesta</button><button data-qreset="1">Nueva cotización</button></div>`}
+function applyQuick(){const q=S.q;if(!(q.k&&q.z!=null&&q.l!=null))return renderQuick();const z=QS[q.z];
+ S.w=Object.assign(JSON.parse(JSON.stringify(WDEF)),{k:q.k,alt:QL[q.l][2],clima:QL[q.l][2]>=3000?'heat':'vent'});const W=S.w;
+ if(isV(q.k)){W.duty=KINDS[q.k][3];W.brake=q.k==='vw';W.hp=z[2];W.harm=z[2]>=100?'p':'r'}else{W.fan=z[3];W.pump=z[3]>=100?30:15}
+ W.step=stepsOf(q.k).length-1;S.meta.nombre='';buildWiz();renderWiz()}
+function setMode(m){document.body.classList.toggle('simple',m==='simple');document.querySelectorAll('.mode [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));try{localStorage.setItem('fasor:mode',m)}catch(e){}if(m==='simple')setTab(curTab)}
+let curTab='quick';try{curTab=localStorage.getItem('fasor:stab')||'quick'}catch(e){}
+function setTab(t){curTab=t;document.querySelectorAll('[data-p2]').forEach(s=>s.classList.toggle('act',s.id===t));document.querySelectorAll('.stabs [data-stab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.stab===t));try{localStorage.setItem('fasor:stab',t)}catch(e){}}
+const canHover=matchMedia('(hover:hover)').matches;
+let hT=0;function openQ(g){qOpen=+g.dataset.qi;document.querySelectorAll('.qq').forEach(x=>{const o=x===g;x.classList.toggle('open',o);x.querySelector('.qh').setAttribute('aria-expanded',o)})}
+document.addEventListener('mouseover',e=>{if(!canHover)return;const g=e.target.closest('.qq');clearTimeout(hT);if(!g||g.classList.contains('open'))return;hT=setTimeout(()=>openQ(g),220)});
+document.addEventListener('mousemove',e=>{const t=e.target.closest('.qo,.hw');if(!t)return;const r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)+'px');t.style.setProperty('--my',(e.clientY-r.top)+'px')});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.qk||d.qz!=null||d.ql!=null){S.q=S.q||{};if(d.qk)S.q.k=d.qk;if(d.qz!=null)S.q.z=+d.qz;if(d.ql!=null)S.q.l=+d.ql;const nx=QQ.findIndex((x,i)=>!qVal(i));qOpen=nx<0?-1:nx;applyQuick()}
+ else if(d.qh!=null){const i=+d.qh;qOpen=qOpen===i?-1:i;renderQuick()}
+ else if(d.qreset){S.q={};qOpen=0;renderQuick();window.scrollTo({top:0,behavior:'smooth'})}
+ else if(d.stab){setTab(d.stab);window.scrollTo({top:0,behavior:'smooth'})}
+ else if(d.mode){setMode(d.mode);if(d.mode==='adv'&&!b.closest('.mode'))$('#detTop').scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0})}});
+// ===== tabla de variadores =====
+let vtD='n';
+function renderVT(){const t=$('#vt');if(!t)return;const ks=Object.keys(VBR),hs=[5,10,15,20,25,30,40,50,60,75,100,125,150,200,250,300,350,400,500,600,800];
+ t.innerHTML='<thead><tr><th>HP (kW)</th>'+ks.map(k=>`<th>${esc(VBR[k][0])}<small>×${VBR[k][1].toFixed(2)}</small></th>`).join('')+'</tr></thead><tbody>'+hs.map(h=>{const p=ks.map(k=>vfdCost(h*(vtD==='h'?1.33:1))*VBR[k][1]),mn=Math.min(...p);return `<tr><td><b>${h}</b> (${Math.round(h*.746)})</td>`+p.map((v,i)=>`<td data-vh="${h}" data-vm="${ks[i]}" class="${v===mn?'lo':''}">${f0(Math.round(v/10)*10)}</td>`).join('')+'</tr>'}).join('')+'</tbody>';
+ const a=$('#vta'),ah=[25,50,100,200,400];a.innerHTML='<thead><tr><th>Accesorio (por variador)</th>'+ah.map(h=>`<th>${h} HP</th>`).join('')+'</tr></thead><tbody>'+[['Reactancia de línea 3 %',h=>60+8*h],['Filtro pasivo de armónicos',h=>500+30*h],['Paquete 18 pulsos (trafo + rectificador)',h=>vfdCost(h)*.9],['Extra por AFE (bajo armónico)',h=>vfdCost(h)*1.3],['Filtro dv/dt de salida',h=>Math.max(400,20*h)],['Filtro senoidal de salida',h=>800+35*h],['Chopper y resistencia de frenado',h=>300+18*h],['Tarjeta EtherNet/IP o Profinet',h=>520]].map(([n,fn])=>`<tr><td>${n}</td>`+ah.map(h=>`<td>${f0(Math.round(fn(h)/10)*10)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+ document.querySelectorAll('[data-vtd]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.vtd===vtD))}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-vtd]');if(d){vtD=d.dataset.vtd;renderVT();return}
+ const c=e.target.closest('[data-vh]');if(!c)return;const hp=+c.dataset.vh,m=c.dataset.vm;let b=S.b.find(x=>x.t==='vfd');
+ snap();if(!b){b={t:'vfd',id:nid(),n:1,hp,name:'Variador',o:{marca:m,duty:vtD,harm:'r',out:'n',comm:'hw'}};S.b.push(b)}else{b.hp=hp;b.o={...(b.o||{}),marca:m,duty:vtD}}
+ renderBlocks();renderAll();const sm=$('#bomSec');sm&&sm.scrollIntoView({behavior:'smooth'})});
+// ===== vista del tablero (frontal) =====
+let drawnF=new Set(),view='front';
+function drawFront(){const s=$('#front');if(!s||view!=='front')return;const W=s.clientWidth||600,H=s.clientHeight||380,c=lastCalc;if(!c)return;
+ const it=[];const P2=(k,kind,w,h,lbl)=>it.push({k,kind,w,h,lbl});
+ const mb=S.b.find(b=>b.t==='main');if(mb){const A=pick(MCCB,c.info[mb.id]?.I||0)[0];P2('main','brk',A>630?4:A>160?3:2,A>160?4:3,'General '+A+' A');P2('ctl1','mcb',1,2,'Control');P2('ctl2','mcb',1,2,'')}
+ for(const b of S.b){if(b.t==='meter')P2(b.id,'meter',2,2,'Medidor');if(b.t==='spd')P2(b.id,'spd',2,2,'Supresor');if(b.t==='ats'){P2(b.id+'a','brk',2,3,'Red');P2(b.id+'b','brk',2,3,'Grupo');P2(b.id+'c','plc',2,3,'ATS')}}
+ for(const b of S.b){const n=Math.min(+b.n||1,b.t==='light'?24:4),I=c.info[b.id]?.I||0,hp=+b.hp||0;
+  for(let j=0;j<n;j++){const k=b.id+'_'+j,lb=j?'':(b.name||TYPES[b.t]).split(' (')[0];
+   if(b.t==='dol'){if(I<=80){P2(k+'q','ms',1,2,lb);P2(k+'k','km',1,2,'')}else{P2(k+'q','brk',2,3,lb);P2(k+'k','km',2,3,'')}}
+   if(b.t==='yd'){P2(k+'q','brk',2,3,lb);P2(k+'k1','km',1,2,'');P2(k+'k2','km',1,2,'');P2(k+'k3','km',1,2,'')}
+   if(b.t==='ss'){P2(k+'q','brk',2,3,lb);P2(k+'s','ss',I>150?3:2,I>150?5:4,'')}
+   if(b.t==='vfd'){const o=b.o||{};P2(k+'q','brk',2,3,lb);if(o.harm==='r'||o.harm==='p')P2(k+'r','xfmr',2,3,o.harm==='p'?'Filtro armónicos':'Reactancia');if(o.harm==='18')P2(k+'t','xfmr',3,4,'Trafo 18 pulsos');P2(k+'v','vfd',hp<=15?2:hp<=75?3:4,hp<=15?4:hp<=75?5:7,o.harm==='afe'?'AFE':'');if(o.out&&o.out!=='n')P2(k+'f','filt',2,3,o.out==='sine'?'Filtro senoidal':'Filtro dv/dt');if(o.bypass){P2(k+'b1','km',1,2,'Bypass');P2(k+'b2','km',1,2,'');P2(k+'b3','km',1,2,'')}}
+   if(b.t==='feeder')P2(k,(+b.a||16)<=63?'mcb':'brk',(+b.a||16)<=63?1:2,(+b.a||16)<=63?2:3,lb);
+   if(b.t==='light'){if(j%2===0)P2(k+'d','rcd',2,2,j?'':'Diferencial');P2(k,'mcb',1,2,lb)}}
+  if(b.t==='plc'){const o=b.o||{};P2(b.id+'p','psu',2,3,'Fuente');P2(b.id+'c','plc',3,3,'PLC');const m=c.lines.filter(l=>l.g===b.id&&/^(dm|am|ao)$/.test(l.k)).reduce((a,l)=>a+l.q,0);for(let j=0;j<Math.min(m,6);j++)P2(b.id+'m'+j,'mod',1,3,'')}}
+ const gb=(c.lines.find(l=>l.k==='gb')||{}).d||'',U=/700×500/.test(gb)?10:/1200×800/.test(gb)?14:/2000×1200/.test(gb)?18:/acopladas/.test(gb)?12*Math.max(2,Math.ceil(c.sc/16)):12;
+ const rows=[];let r=[],x=0;for(const i of it){if(x+i.w>U&&r.length){rows.push(r);r=[];x=0}i.x=x;r.push(i);x+=i.w+.3}if(r.length)rows.push(r);
+ const rh=rows.map(r=>Math.max(...r.map(i=>i.h))),Hu=rh.reduce((a,b)=>a+b+1.2,0)+2.2,tall=/2000/.test(gb)?1.25:1;
+ const sc=Math.min((W-40)/(U+2),(H-44)/(Math.max(Hu*tall,U*.9)+3)),cw=(U+2)*sc,ch=Math.max(Hu*tall,U*.9)*sc+3*sc,cx=(W-cw)/2,cy=8;
+ const hasHmi=S.b.some(b=>b.t==='plc'&&(b.o||{}).hmi);let g=`<rect x="${cx-6}" y="${cy}" width="${cw+12}" height="${ch}" rx="8" fill="var(--cab)" stroke="var(--line)" stroke-width="2"/><rect x="${cx+sc*.6}" y="${cy+sc*1.6}" width="${cw-sc*1.2}" height="${ch-sc*2.4}" rx="3" fill="var(--plate)"/>`;
+ g+=`<rect x="${cx+sc*.6}" y="${cy+sc*.35}" width="${cw-sc*1.2}" height="${sc*.9}" rx="2" fill="var(--duct)"/>`;
+ let y=cy+sc*2.4;rows.forEach((row,ri)=>{const hh=rh[ri]*sc;row.forEach((i,ii)=>{const X=cx+sc*(1+i.x),Y=y+(hh-i.h*sc)/2,w=i.w*sc,h=i.h*sc,nw=!drawnF.has(i.k);drawnF.add(i.k);let q='';
+   const R=(x,y,w,h,f,st='none',rx=2)=>`<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" rx="${rx}" fill="${f}" stroke="${st}"/>`;
+   if(i.kind==='brk')q=R(X,Y,w,h,'#2b2f34')+R(X+w*.35,Y+h*.38,w*.3,h*.24,'#e9e9e4');
+   else if(i.kind==='mcb'||i.kind==='ms'||i.kind==='rcd'||i.kind==='spd')q=R(X,Y,w,h,'#f4f4f1','#9aa0a6')+R(X+w*.3,Y+h*.36,w*.4,h*.28,i.kind==='ms'?'#2b2f34':i.kind==='spd'?'#d9500c':'#8b9197')+(i.kind==='rcd'?R(X+w*.12,Y+h*.12,w*.2,h*.12,'#2f6b3c'):'');
+   else if(i.kind==='km')q=R(X,Y,w,h,'#d3d5d0','#8b9197')+R(X,Y,w,h*.22,'#8b9197');
+   else if(i.kind==='vfd')q=R(X,Y,w,h,'var(--or)',0,4)+R(X+w*.18,Y+h*.12,w*.64,h*.16,'#1c1f23')+R(X+w*.18,Y+h*.74,w*.64,h*.1,'#ffffff55');
+   else if(i.kind==='ss')q=R(X,Y,w,h,'#3a3f45',0,4)+R(X,Y+h*.08,w,h*.08,'var(--or)')+R(X+w*.2,Y+h*.3,w*.6,h*.14,'#9fd3a9');
+   else if(i.kind==='plc'||i.kind==='mod'||i.kind==='psu')q=R(X,Y,w,h,i.kind==='psu'?'#9aa0a6':'#2f3439')+(i.kind!=='psu'?`<circle cx="${X+w*.25}" cy="${Y+h*.2}" r="${Math.max(1.4,sc*.12)}" fill="#7fe08f"/><circle cx="${X+w*.5}" cy="${Y+h*.2}" r="${Math.max(1.4,sc*.12)}" fill="#7fe08f"/>`:'');
+   else if(i.kind==='xfmr')q=R(X,Y,w,h,'#5b6168',0,3)+R(X+w*.12,Y+h*.2,w*.22,h*.6,'#b87333')+R(X+w*.39,Y+h*.2,w*.22,h*.6,'#b87333')+R(X+w*.66,Y+h*.2,w*.22,h*.6,'#b87333');
+   else if(i.kind==='filt')q=R(X,Y,w,h,'#3a3f45',0,3)+R(X+w*.15,Y+h*.15,w*.7,h*.7,'none','#9fd3a9')+R(X+w*.3,Y+h*.3,w*.4,h*.4,'#9fd3a944');
+   else if(i.kind==='meter')q=R(X,Y,w,h,'#2b2f34')+R(X+w*.15,Y+h*.18,w*.7,h*.36,'#9fd3a9');
+   const nc=Math.floor((i.w+.3)*sc/6.2),lab=i.lbl&&sc>=11&&nc>=3?`<text x="${(X+w/2).toFixed(1)}" y="${(y+hh+sc*.75).toFixed(1)}" text-anchor="middle" font-family="Inter" font-size="${Math.min(12,sc*.62).toFixed(1)}" fill="var(--mute)">${esc(i.lbl.length>nc?i.lbl.slice(0,nc-1)+'…':i.lbl)}</text>`:'';
+   g+=`<g class="${nw?'nw':''}" style="animation-delay:${nw?(ri*4+ii)*45:0}ms"><title>${esc(i.lbl||TYPES[i.kind]||'')}</title>${q}${lab}</g>`});
+  y+=hh+sc*.4;g+=`<rect x="${cx+sc*.6}" y="${(y+sc*.35).toFixed(1)}" width="${(cw-sc*1.2).toFixed(1)}" height="${(sc*.55).toFixed(1)}" rx="2" fill="var(--duct)"/>`;y+=sc*.8});
+ const tb=Math.min(80,Math.floor((cw-sc*2)/Math.max(3,sc*.35)));for(let j=0;j<tb;j++)g+=`<rect x="${(cx+sc+j*sc*.35).toFixed(1)}" y="${(cy+ch-sc*1.9).toFixed(1)}" width="${(sc*.3).toFixed(1)}" height="${(sc*.8).toFixed(1)}" fill="${j%6===5?'#d9500c':'#9aa0a6'}"/>`;
+ if(!it.length)g+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-family="Inter" fill="var(--mute)">Responde las preguntas y aquí aparece tu tablero</text>`;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=g;
+ $('#cap').textContent=`${S.meta.nombre||'Tablero'} · ${gb.split(' con ')[0]} · ${it.length} componentes principales`}
+const roF=new ResizeObserver(()=>drawFront());roF.observe($('#fig'));
+function setView(v){view=v;try{localStorage.setItem('fasor:view',v)}catch(e){}$('#sld').classList.toggle('hide',v!=='sld');$('#front').classList.toggle('hide',v!=='front');$$('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v));if(v==='front')drawFront();else drawSLD()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-view]');if(t)setView(t.dataset.view)});
+// precio animado
+let shown=null,raf=0;function animTotal(to){const el=$('#tUSD'),from=shown??to,red=matchMedia('(prefers-reduced-motion:reduce)').matches;cancelAnimationFrame(raf);
+ if(red||Math.abs(to-from)<1){shown=to;el.textContent=usd(to);$('#mUSD').textContent=usd(to);return}
+ const t0=performance.now(),D=650;if(to>from){const tt=$('.total');tt.classList.remove('bump');void tt.offsetWidth;tt.classList.add('bump')}
+ const step=t=>{const k=Math.min(1,(t-t0)/D),v=from+(to-from)*(1-Math.pow(1-k,3));shown=v;el.textContent=usd(v);$('#mUSD').textContent=usd(v);if(k<1)raf=requestAnimationFrame(step)};raf=requestAnimationFrame(step)}
+
+// ===== manual =====
+const GLOS=[['Interruptor termomagnético (ITM)','Llave automática que se abre sola ante sobrecarga o cortocircuito. Protege cables y equipos.','En cada salida y como general'],
+['Interruptor diferencial','Detecta corriente que se fuga a tierra o a una persona y corta en milisegundos.','Circuitos de tomacorrientes y alumbrado'],
+['Contactor','Interruptor que se abre y cierra con una bobina, desde un pulsador o el PLC.','Prender y apagar motores'],
+['Guardamotor','Protección ajustable para un motor: lo apaga si se sobrecalienta o hay cortocircuito.','Motores hasta unos 60 HP'],
+['Arranque directo','El motor recibe toda la tensión de golpe. Es lo más simple.','Motores pequeños'],
+['Estrella-triángulo','Arranca el motor en dos pasos con tres contactores para que la corriente inicial sea menor.','Compresoras y motores medianos'],
+['Arrancador suave','Electrónica que sube la tensión de a pocos. Arranque sin golpes.','Bombas y chancadoras grandes'],
+['Variador de frecuencia (VFD)','Controla la velocidad del motor cambiando la frecuencia. Ahorra energía.','Bombas de presión constante, fajas'],
+['Reactancia y filtro dv/dt','Bobinas que protegen la red y el motor de las perturbaciones del variador.','Variadores grandes o cables largos'],
+['PLC','Computadora industrial que lee sensores y manda a los equipos según un programa.','Automatización'],
+['HMI','Pantalla táctil para operar el tablero y ver alarmas.','Junto al PLC, en la puerta'],
+['Supresor de transitorios (SPD)','Desvía a tierra los picos de tensión por rayos o maniobras.','Zonas de tormentas, equipos electrónicos'],
+['Transferencia automática (ATS)','Cambia la alimentación al grupo electrógeno cuando falla la red y regresa cuando vuelve.','Hospitales, edificios, bombeo crítico'],
+['Multimedidor','Mide tensión, corriente, potencia y energía; puede enviarlo por Modbus.','Control de consumo'],
+['IP54 / IP55','Grado de protección del gabinete contra polvo y agua. IP55 resiste chorros de agua.','Interior / intemperie'],
+['NEMA 4X inox','Gabinete de acero inoxidable para ambientes corrosivos o con lavado.','Minería, alimentos, costa'],
+['Autosoportado / adosable','El autosoportado va en el piso (2 m de alto); el adosable se cuelga en la pared.','Según tamaño del tablero'],
+['msnm','Metros sobre el nivel del mar. Sobre 1 000 msnm se agrandan los equipos.','Proyectos en sierra y minas'],
+['HP / kW','Unidades de potencia del motor. 1 kW = 1,34 HP.','Placa del motor'],
+['Diagrama unifilar','Esquema que dibuja con una sola línea cómo se conectan interruptores, arrancadores y cargas.','Lo que se sube en Subir plano'],
+['IGV','Impuesto General a las Ventas en Perú, 18 %. Fasor muestra precios sin y con IGV.','Propuesta'],
+['Armónicos e IEEE 519','Distorsión que los variadores devuelven a la red. La norma IEEE 519 fija cuánto se permite; muchas minas la exigen.','Define reactancia, filtro, 18 pulsos o AFE'],
+['18 pulsos','Variador con transformador desfasador que cancela la mayoría de armónicos.','Variadores grandes, THDi ≈ 5 %'],
+['AFE (bajo armónico)','Variador con rectificador activo: casi no genera armónicos y puede devolver energía.','Winches, molinos, redes débiles'],
+['Filtro senoidal','Convierte la salida del variador en una onda limpia; protege motor y cable largo.','Motores a más de 150 m'],
+['Bypass','Contactores que permiten operar el motor directo a la red si el variador falla.','Bombas críticas'],
+['Servicio pesado','Cargas que arrancan con torque alto; se elige un variador un tamaño mayor.','Fajas, chancadoras, molinos, winches'],
+['Lavador de gases','Equipo que limpia humos o neblina ácida con agua o solución; tiene ventilador, bombas, dosificación y control.','Plantas SX-EW, fundiciones, laboratorios']];
+function renderGl(){const q=($('#gq').value||'').toLowerCase().trim();const r=GLOS.filter(g=>!q||(g.join(' ')).toLowerCase().includes(q));$('#gls').innerHTML=r.length?r.map(g=>`<div class="gl"><b>${esc(g[0])}</b><p>${esc(g[1])}</p><i>${esc(g[2])}</i></div>`).join(''):'<p class="hint">Sin resultados. Prueba con otra palabra.</p>'}
+$('#gq').addEventListener('input',renderGl);renderGl();
+function hlPart(n){const s=$('#anat');s.classList.toggle('hl',!!n);s.querySelectorAll('[data-p]').forEach(g=>g.classList.toggle('on',g.dataset.p===n));$$('[data-part]').forEach(b=>b.classList.toggle('on',b.dataset.part===n))}
+let pinned=null;$$('[data-part]').forEach(b=>{b.addEventListener('mouseenter',()=>hlPart(b.dataset.part));b.addEventListener('focus',()=>hlPart(b.dataset.part));b.addEventListener('mouseleave',()=>hlPart(pinned));b.addEventListener('click',()=>{pinned=pinned===b.dataset.part?null:b.dataset.part;hlPart(pinned)})});
+$$('#anat [data-p]').forEach(g=>g.addEventListener('click',()=>{pinned=pinned===g.dataset.p?null:g.dataset.p;hlPart(pinned)}));
+// ===== inicio =====
+try{const tb=localStorage.getItem('fasor:tab');if(tb)$(`[data-tab="${tb}"]`)?.click()}catch(e){}
+try{const v=localStorage.getItem('fasor:view');if(v==='sld')view='sld'}catch(e){}
+let _m='simple';try{_m=localStorage.getItem('fasor:mode')||'simple'}catch(e){}setMode(_m);renderWiz();renderMeta();renderBlocks();setView(view);renderAll();renderVT();
+if(fresh)$('#exNote').textContent='Ejemplo cargado: tablero de arrancador suave 60 HP a 4 500 msnm. Elige un uso en Guíame para empezar el tuyo.';
+}
+</script>
+<footer class="foot"><div class="in"><span><b>FASOR</b> · Tableros eléctricos para minería</span><span>Precios referenciales en US$ sin IGV · © 2026 Fasor</span></div></footer>
+</body></html>

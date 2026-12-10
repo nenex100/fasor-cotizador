@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 72" width="640" height="144">
+<defs><linearGradient id="fg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#00C8FF"/><stop offset="1" stop-color="#0A4BFF"/></linearGradient>
+<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="1.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<g transform="translate(4 4)">
+<rect width="64" height="64" rx="15" fill="url(#fg)"/>
+<g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"><path d="M50.19 21.5A21 21 0 0 1 42.5 50.19"/><path d="M32 53A21 21 0 0 1 11 32"/><path d="M13.81 21.5A21 21 0 0 1 42.5 13.81"/></g>
+<path d="M22 46V18h15" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M35 12.5 43.5 18 35 23.5z" fill="#fff"/>
+<path d="M35.5 26 27 36.5h6L29.5 47 41.5 33H35L38.5 26z" fill="#FFD21A" stroke="#ff5a1a" stroke-width=".8" stroke-linejoin="round" filter="url(#gl)"/>
+</g>
+<text x="84" y="47" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" font-size="44" letter-spacing="3" fill="#f2f1ec">FAS<tspan fill="#4FC3FF">O</tspan>R</text>
+<text x="86" y="64" font-family="Barlow, Arial, sans-serif" font-weight="500" font-size="10.6" letter-spacing="1" fill="#4FC3FF">TABLEROS ELÉCTRICOS PARA MINERÍA</text>
+</svg>
