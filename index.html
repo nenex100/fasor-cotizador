@@ -137,6 +137,8 @@ td input{min-height:36px;padding:4px 6px;text-align:right;width:84px;background:
 .qres .sm{color:var(--mute);font-size:14px}
 .qres ul{list-style:none;padding:0;margin:18px 0;display:grid;gap:10px}.qres li{display:flex;gap:10px;font-size:15px}.qres li::before{content:"✓";color:#1f9d55;font-weight:700}
 .qres .row button{flex:1}
+.qhp{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-weight:600;font-size:15px}.qhp input{width:120px;font-size:18px;font-weight:700;padding:8px 10px}.qhp small{color:var(--mute);font-weight:400}
+#qd{margin-top:22px}#qd .qdc{background:var(--pan);border:1px solid var(--line);border-radius:20px;padding:22px}#qd h2{margin:0 0 4px;font-size:22px}#qd table{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px}#qd th,#qd td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}#qd th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}#qd td.n,#qd th.n{text-align:right;white-space:nowrap}#qd tr.g td{background:var(--bg);font-weight:700}#qd tr.st td{font-weight:700}#qd tr.big td{font-weight:800;font-size:16px;border-top:2px solid var(--ink)}#qd .src{color:var(--mute);font-size:12px}#qd .qsum{max-width:640px}
 .qempty{text-align:center;padding:18px 6px;color:var(--mute);display:grid;justify-items:center;gap:6px}.qempty b{font-size:18px;color:var(--ink)}
 .ring{width:84px;height:84px;border-radius:50%;background:conic-gradient(var(--or) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center;margin-bottom:8px;transition:background .4s}.ring span{width:66px;height:66px;border-radius:50%;background:var(--pan);display:grid;place-items:center;font:700 20px "Inter Tight";color:var(--ink)}
 .stabs{display:none;gap:4px;background:#ffffff12;border:1px solid #ffffff24;border-radius:12px;padding:4px}
@@ -192,8 +194,9 @@ th{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 </div></header>
 
 <section class="band qk" id="quick" data-p2><div class="in">
-<div class="qhead"><h1>Cotiza tu tablero en 3 clics</h1><p class="lede">Pasa el cursor (o toca) cada pregunta y elige. El precio aparece al instante.</p></div>
+<div class="qhead"><h1>Cotiza tu tablero en 4 pasos</h1><p class="lede">Elige el equipo, escribe la potencia del motor, el gabinete y el lugar. El precio y su detalle aparecen al instante.</p></div>
 <div class="qgrid"><div class="qsteps" id="qs"></div><aside class="qres" id="qr" aria-live="polite"></aside></div>
+<div id="qd"></div>
 </div></section>
 <section class="band simple-only" id="howSec" data-p2><div class="in">
 <h1>Cómo usar Fasor</h1><p class="lede">Tres pasos, sin saber de electricidad. Pasa el cursor o toca cada tarjeta para ver más.</p>
@@ -266,7 +269,7 @@ th{text-transform:uppercase;letter-spacing:.04em;font-size:12px}
 <div class="g3" style="margin-top:10px">
 <div><label for="m_V">Tensión</label><select id="m_V" data-m="V"><option>220</option><option>380</option><option selected>440</option><option>460</option><option>480</option></select></div>
 <div><label for="m_alt">Altitud msnm</label><input id="m_alt" data-m="alt" type="number" min="0" step="100" inputmode="numeric"></div>
-<div><label for="m_env">Envolvente</label><select id="m_env" data-m="env"><option>IP54</option><option selected>IP55</option><option value="INOX">Inox NEMA 4X</option></select></div>
+<div><label for="m_env">Envolvente</label><select id="m_env" data-m="env"><option value="IP54">LAF IP54</option><option value="IP55" selected>LAF IP55 / NEMA 4</option><option value="INOX">Inox 304 NEMA 4X</option></select></div>
 </div>
 <div class="g2" style="margin-top:10px">
 <div><label for="m_clima">Climatización</label><select id="m_clima" data-m="clima"><option value="vent">Ventilación forzada</option><option value="heat">Ventilación y calefactor</option><option value="ac">Aire acondicionado</option><option value="acheat">Aire y calefactor</option></select></div>
@@ -529,7 +532,7 @@ function calc(){
   hh+=A>400?8:A>160?4:2;score+=A>630?8:A>160?3:1}
  // gabinete
  const sc=Math.max(score,1,bigV?9:0),envF={IP54:1,IP55:1.05,INOX:2.2}[S.meta.env]||1;let gb=GAB.find(r=>sc<=r[0]);const gid='gab';
- if(gb)add(gid,'gb',gb[1]+' '+(S.meta.env==='INOX'?'acero inoxidable':S.meta.env),gb[2],1,gb[3]*envF,gb[4],gb[4]===ES||envF!==1&&S.meta.env==='INOX');
+ if(gb)add(gid,'gb',gb[1]+' '+(S.meta.env==='INOX'?'acero inoxidable 304, NEMA 4X':S.meta.env==='IP55'?'LAF, IP55 / NEMA 4':'LAF, IP54'),gb[2],1,gb[3]*envF,gb[4],gb[4]===ES||envF!==1&&S.meta.env==='INOX');
  else{const k=Math.ceil(sc/16);add(gid,'gb','Autosoportado LAF 2000×800×600 '+(S.meta.env==='INOX'?'inox':S.meta.env)+', secciones acopladas','Nacional',k,1150*envF,PB,S.meta.env==='INOX')}
  const cl=S.meta.clima||'vent',ns=Math.max(1,Math.ceil(sc/16));if(/ac/.test(cl))add(gid,'ac','Aire acondicionado para tablero ('+f0(Math.max(500,loss*1000))+' W)','Rittal / Pfannenberg',1,900+1.1*Math.max(500,loss*1000),ES,1);else if(kitFan){}else if(vent)add(gid,'vk','Kit de ventilación (ventilador + rejilla)','—',ns,200,PB);else add(gid,'vf','Ventilador con filtro 280 m³/h','Jason Fan FJK6625',1,45.59,PB);if(/heat/.test(cl))add(gid,'ht','Calefactor 150 W con termostato','—',ns,180,ES,1);
  hh+=sc<=8?4:sc<=16?12:16;
@@ -737,7 +740,7 @@ const LOADS=[['bomba','Bomba','drop','pump',[['Pequeña','drenaje',7.5],['Median
 const LK=Object.fromEntries(LOADS.map(l=>[l[0],l]));
 const XTR=[['plc','PLC con pantalla','Automatiza y avisa fallas','screen'],['meter','Medidor de energía','Consumo, tensión y corriente','gauge'],['spd','Supresor de transitorios','Protege contra rayos y picos','bolt'],['ats','Transferencia a grupo','Cambia solo al grupo electrógeno','gen']];
 const PLACES=[['Costa','0 msnm',0,'wave'],['Sierra','3 000 msnm',3000,'mount'],['Mina','4 500 msnm',4500,'flag'],['Mina alta','5 000 msnm',5000,'flag']];
-const AMBS=[['Sala eléctrica','IP54, bajo techo','IP54','roof'],['Intemperie','IP55, lluvia y polvo','IP55','sun'],['Corrosivo','acero inoxidable','INOX','salt']];
+const AMBS=[['Sala eléctrica','LAF IP54, bajo techo','IP54','roof'],['Intemperie','LAF IP55 / NEMA 4, lluvia y polvo','IP55','sun'],['Corrosivo','Inox 304 NEMA 4X','INOX','salt']];
 const CLIMAS=[['vent','Ventilación forzada','Lo más común','fan'],['heat','Ventilación y calefactor','Recomendado en altura: evita condensación','heat'],['ac','Aire acondicionado','Sala caliente o variadores grandes','cool'],['acheat','Aire y calefactor','Clima extremo','cool']];
 const COMMS=[['hw','Cableado'],['mb','Modbus TCP'],['pn','Profinet'],['eip','EtherNet/IP']];
 const HP_V=[25,50,75,100,150,200,250,300,400,500],HP_F=[10,20,30,50,75,100,150],HP_P=[5,7.5,10,15,20,30,40];
@@ -846,23 +849,31 @@ document.addEventListener('input',e=>{const ds=e.target.dataset||{};if(ds.whp){S
 const QK=[['vb','Bomba','Mueve agua o relaves','drop'],['vv','Ventilador','Lleva aire a la mina','fan'],['vf','Faja o chancadora','Transporta o tritura mineral','belt'],['vw','Winche','Sube y baja carga','winch'],['dc','Colector de polvo','Atrapa el polvo del chancado','filt'],['sc','Lavador de gases','Limpia los humos de planta','scrub']];
 const QS=[['Pequeño','Como una bomba de pozo',25,25,'S'],['Mediano','Lo más común en planta',75,50,'M'],['Grande','Planta concentradora',150,100,'L'],['Muy grande','Equipo principal de la mina',300,150,'XL']];
 const QL=[['Costa','Lima o cerca del mar',0,'wave'],['Sierra','Alrededor de 3 000 m',3000,'mount'],['Mina en altura','4 000 m o más',4500,'flag']];
-const QQ=[['k','¿Qué equipo vas a controlar?'],['z','¿De qué tamaño es?'],['l','¿Dónde se instalará?']];
+const QE=[['IP55','LAF IP55 / NEMA 4','Plancha de acero pintada. Lo normal en planta y sala eléctrica','roof'],['INOX','Inox 304 NEMA 4X','Acero inoxidable. Ambientes corrosivos o lavado; cuesta ≈ 2,2 veces más','salt']];
+const QQ=[['k','¿Qué equipo vas a controlar?'],['z','¿Qué potencia tiene el motor?'],['e','¿Qué gabinete lleva?'],['l','¿Dónde se instalará?']];
+const qHP=(k,i)=>k==='dc'?[30,75,125,200][i]:k==='sc'?QS[i][3]:QS[i][2];
 let qOpen=null;
-function qVal(i){const q=S.q||{};if(i===0){const k=QK.find(x=>x[0]===q.k);return k&&k[1]}if(i===1)return q.z!=null?QS[q.z][0]:'';return q.l!=null?QL[q.l][0]:''}
+function qVal(i){const q=S.q||{};if(i===0){const k=QK.find(x=>x[0]===q.k);return k&&k[1]}if(i===1)return +q.hp>0?q.hp+' HP':'';if(i===2){const e=QE.find(x=>x[0]===q.e);return e?e[1]:''}return q.l!=null?QL[q.l][0]:''}
 function renderQuick(c){const q=S.q||{},el=$('#qs');if(!el)return;
  const first=QQ.findIndex((x,i)=>!qVal(i)),open=qOpen??(first<0?-1:first);
  const T=(a,on,ic,t,d,badge)=>`<button ${a} aria-pressed="${!!on}" class="qo${on?' on':''}">${badge?`<span class="qb">${badge}</span>`:''}${ic?ico(ic):''}<b>${esc(t)}</b><small>${esc(d)}</small></button>`;
- const opts=[QK.map(k=>T(`data-qk="${k[0]}"`,q.k===k[0],k[3],k[1],k[2])),QS.map((z,i)=>T(`data-qz="${i}"`,q.z===i,'',z[0],z[1],z[4])),QL.map((l,i)=>T(`data-ql="${i}"`,q.l===i,l[3],l[0],l[1]))];
- el.innerHTML=QQ.map((x,i)=>{const v=qVal(i);return `<div class="qq${i===open?' open':''}${v?' done':''}" data-qi="${i}"><button class="qh" data-qh="${i}" aria-expanded="${i===open}"><i>${v?'✓':i+1}</i><span>${x[1]}</span><em>${v?esc(v):'Elige una opción'}</em><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="qbody"><div class="qt">${opts[i].join('')}</div></div></div>`}).join('');
- const r=$('#qr');if(!(q.k&&q.z!=null&&q.l!=null)){const n=QQ.filter((x,i)=>qVal(i)).length;r.innerHTML=`<div class="qempty"><div class="ring" style="--p:${n/3*100}"><span>${n}/3</span></div><b>Tu precio aparecerá aquí</b><span>Pasa el cursor o toca cada pregunta.</span></div>`;return}
+ const opts=[QK.map(k=>T(`data-qk="${k[0]}"`,q.k===k[0],k[3],k[1],k[2])),[`<label class="qhp">Potencia del motor <input type="number" min="1" step="0.5" data-qhp="1" value="${esc(q.hp||'')}" placeholder="HP"> HP <small>${q.k==='dc'||q.k==='sc'?'(motor del ventilador) ':''}o elige un tamaño típico:</small></label>`,...QS.map((z,i)=>T(`data-qz="${i}"`,q.z===i&&+q.hp===qHP(q.k,i),'',z[0],'≈ '+qHP(q.k,i)+' HP · '+z[1],z[4]))],QE.map(e=>T(`data-qe="${e[0]}"`,q.e===e[0],e[3],e[1],e[2])),QL.map((l,i)=>T(`data-ql="${i}"`,q.l===i,l[3],l[0],l[1]))];
+ const ae=document.activeElement;if(ae&&ae.dataset&&ae.dataset.qhp&&el.contains(ae)){}else el.innerHTML=QQ.map((x,i)=>{const v=qVal(i);return `<div class="qq${i===open?' open':''}${v?' done':''}" data-qi="${i}"><button class="qh" data-qh="${i}" aria-expanded="${i===open}"><i>${v?'✓':i+1}</i><span>${x[1]}</span><em>${v?esc(v):'Elige una opción'}</em><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="qbody"><div class="qt">${opts[i].join('')}</div></div></div>`}).join('');
+ const r=$('#qr');if(!qDone()){$('#qd').innerHTML='';const n=QQ.filter((x,i)=>qVal(i)).length;r.innerHTML=`<div class="qempty"><div class="ring" style="--p:${n/4*100}"><span>${n}/4</span></div><b>Tu precio aparecerá aquí</b><span>Pasa el cursor o toca cada pregunta.</span></div>`;return}
  c=c||lastCalc;const kn=QK.find(x=>x[0]===q.k);
  const inc=q.k==='dc'?['Variador del ventilador con filtro de armónicos','Limpieza de mangas y válvulas rotativas automáticas','Tableros de fuerza y control en acero inoxidable']:q.k==='sc'?['Control automático con pantalla táctil','Sensores de nivel, caudal y acidez','Gabinete resistente al polvo, diseño y pruebas']:['Control de velocidad del motor','Protección contra fallas y rayos','Gabinete resistente al polvo, diseño y pruebas'];
- r.innerHTML=`<div class="sm">${esc(kn[1])} · ${esc(QS[q.z][0].toLowerCase())} · ${esc(QL[q.l][0].toLowerCase())}</div><div class="big">${usd(c.total)}</div><div class="sm">Precio estimado sin IGV · S/ ${f0(c.total*P.tc)}</div>`+
+ r.innerHTML=`<div class="sm">${esc(kn[1])} · ${esc(q.hp)} HP · ${q.e==='INOX'?'inox NEMA 4X':'LAF IP55'} · ${esc(QL[q.l][0].toLowerCase())}</div><div class="big">${usd(c.total)}</div><div class="sm">Precio estimado sin IGV · S/ ${f0(c.total*P.tc)}</div>`+
  `<ul>${inc.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`+
- `<div class="row"><button class="pri" data-stab="paperSec">Ver mi propuesta</button><button data-qreset="1">Nueva cotización</button></div>`}
-function applyQuick(){const q=S.q;if(!(q.k&&q.z!=null&&q.l!=null))return renderQuick();const z=QS[q.z];
+ `<div class="row"><button class="pri" data-stab="paperSec">Ver mi propuesta</button><button data-qreset="1">Nueva cotización</button></div><p class="sm" style="margin-top:12px">El costo detallado de cada pieza está debajo.</p>`;renderQD(c)}
+function renderQD(c){const G=[...S.b.map(b=>[b.id,(b.name||TYPES[b.t])]),['gab','Gabinete y ventilación'],['extra','Ítems adicionales']];let h='',i=0;
+ for(const [g,nm] of G){const ls=c.lines.filter(l=>l.g===g);if(!ls.length)continue;h+=`<tr class="g"><td colspan="5">${esc(nm)}</td><td class="n">${usd(ls.reduce((a,l)=>a+l.q*l.c,0))}</td></tr>`;for(const l of ls)h+=`<tr><td>${++i}</td><td>${esc(l.d)}${l.est?' <span class="src">(estimado)</span>':''}</td><td>${esc(l.m)}<br><span class="src">${esc(l.s)}</span></td><td class="n">${f0(l.q)===String(l.q)?l.q:f2(l.q)}</td><td class="n">${f2(l.c)}</td><td class="n">${f2(l.q*l.c)}</td></tr>`}
+ const R=(t,f,v,k)=>`<tr class="${k||''}"><td>${t}</td><td class="n">${f}</td><td class="n">${usd(v)}</td></tr>`;
+ $('#qd').innerHTML=`<div class="qdc"><h2>Costo detallado</h2><p class="sm">Costo de cada pieza en US$, sin IGV. ABB = lista 2026 con 45 % de descuento, pasada a dólares a S/ ${P.tc}. Variadores = tabla Fasor 2026 por HP × factor de marca${c.der>1?`; en altura el variador se dimensiona ×${c.der.toFixed(2)}`:''}.</p><div style="overflow-x:auto"><table><thead><tr><th>#</th><th>Pieza</th><th>Modelo / fuente</th><th class="n">Cant.</th><th class="n">Costo unit.</th><th class="n">Subtotal</th></tr></thead><tbody>${h}<tr class="st"><td></td><td colspan="4">Total materiales</td><td class="n">${usd(c.mat)}</td></tr></tbody></table></div>`+
+ `<h2 style="margin-top:22px">De costo a precio de venta</h2><table class="qsum"><thead><tr><th>Concepto</th><th class="n">Factor</th><th class="n">US$</th></tr></thead><tbody>`+R('Materiales','',c.mat)+R('Kit de conexión (cables, borneras, canaletas)',P.kit+' %',c.kit)+R('Costo de suministro','',c.cost,'st')+R('Margen del suministro','costo ÷ (1 − '+P.mSum+' %)',c.vSum-c.cost)+R('Venta de suministro','',c.vSum,'st')+R('Ingeniería y control de calidad',P.ing+' % del costo',c.ing)+(c.pr?R('Programación PLC/HMI',f0(c.prog)+' h × US$ '+P.hIng,c.pr):'')+R('Mano de obra de armado',P.tecs+' téc. × '+c.dias+' días × S/ '+P.tecDia,c.mo)+R('Embalaje','',c.emb)+R('Imprevistos',P.imp+' %',c.imp)+R('Gastos generales',P.gg+' %',c.gg)+R('Utilidad de servicios','÷ (1 − '+P.uSer+' %)',c.vSer-c.s2)+R('Venta de servicios','',c.vSer,'st')+(c.dsc?R('Descuento',P.dscto+' %',-c.dsc):'')+R('Precio de venta sin IGV','',c.total,'big')+`</tbody></table></div>`}
+function qDone(){const q=S.q||{};return !!(q.k&&+q.hp>0&&q.e&&q.l!=null)}
+function applyQuick(){const q=S.q;if(!qDone())return renderQuick();if(q.z==null){let bi=0,bd=1e9;QS.forEach((x,i)=>{const d=Math.abs(qHP(q.k,i)-q.hp);if(d<bd){bd=d;bi=i}});q.z=bi}const z=QS[q.z],hp=+q.hp;
  S.w=Object.assign(JSON.parse(JSON.stringify(WDEF)),{k:q.k,alt:QL[q.l][2],clima:QL[q.l][2]>=3000?'heat':'vent'});const W=S.w;
- if(isV(q.k)){W.duty=KINDS[q.k][3];W.brake=q.k==='vw';W.hp=z[2];W.harm=z[2]>=100?'p':'r'}else if(q.k==='dc'){dcDef(W);W.fan=[30,75,125,200][q.z];W.rv=q.z>=3?3:2;W.sol=[8,12,16,22][q.z];W.alt=QL[q.l][2];W.clima=QL[q.l][2]>=3000?'heat':'vent'}else{W.fan=z[3];W.pump=z[3]>=100?30:15}
+ if(isV(q.k)){W.duty=KINDS[q.k][3];W.brake=q.k==='vw';W.hp=hp;W.harm=hp>=100?'p':'r'}else if(q.k==='dc'){dcDef(W);W.fan=hp;W.rv=q.z>=3?3:2;W.sol=[8,12,16,22][q.z];W.alt=QL[q.l][2];W.clima=QL[q.l][2]>=3000?'heat':'vent'}else{W.fan=hp;W.pump=hp>=100?30:15}W.env=q.e;
  W.step=stepsOf(q.k).length-1;S.meta.nombre='';buildWiz();renderWiz()}
 function setMode(m){document.body.classList.toggle('simple',m==='simple');document.querySelectorAll('.mode [data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));try{localStorage.setItem('fasor:mode',m)}catch(e){}if(m==='simple')setTab(curTab)}
 let curTab='quick';try{curTab=localStorage.getItem('fasor:stab')||'quick'}catch(e){}
@@ -872,11 +883,14 @@ let hT=0;function openQ(g){qOpen=+g.dataset.qi;document.querySelectorAll('.qq').
 document.addEventListener('mouseover',e=>{if(!canHover)return;const g=e.target.closest('.qq');clearTimeout(hT);if(!g||g.classList.contains('open'))return;hT=setTimeout(()=>openQ(g),220)});
 document.addEventListener('mousemove',e=>{const t=e.target.closest('.qo,.hw');if(!t)return;const r=t.getBoundingClientRect();t.style.setProperty('--mx',(e.clientX-r.left)+'px');t.style.setProperty('--my',(e.clientY-r.top)+'px')});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.qk||d.qz!=null||d.ql!=null){S.q=S.q||{};if(d.qk)S.q.k=d.qk;if(d.qz!=null)S.q.z=+d.qz;if(d.ql!=null)S.q.l=+d.ql;const nx=QQ.findIndex((x,i)=>!qVal(i));qOpen=nx<0?-1:nx;applyQuick()}
+ if(d.qk||d.qz!=null||d.ql!=null||d.qe){S.q=S.q||{};if(d.qk){S.q.k=d.qk;if(S.q.z!=null&&S.q.hpAuto)S.q.hp=qHP(d.qk,S.q.z)}if(d.qz!=null){S.q.z=+d.qz;S.q.hp=qHP(S.q.k,+d.qz);S.q.hpAuto=1}if(d.qe)S.q.e=d.qe;if(d.ql!=null)S.q.l=+d.ql;const nx=QQ.findIndex((x,i)=>!qVal(i));qOpen=nx<0?-1:nx;applyQuick()}
  else if(d.qh!=null){const i=+d.qh;qOpen=qOpen===i?-1:i;renderQuick()}
  else if(d.qreset){S.q={};qOpen=0;renderQuick();window.scrollTo({top:0,behavior:'smooth'})}
  else if(d.stab){setTab(d.stab);window.scrollTo({top:0,behavior:'smooth'})}
  else if(d.mode){setMode(d.mode);if(d.mode==='adv'&&!b.closest('.mode'))$('#detTop').scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0})}});
+let qhT;document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||!t.dataset.qhp)return;const v=+t.value;S.q=S.q||{};S.q.hp=v>0?v:'';S.q.hpAuto=0;S.q.z=null;clearTimeout(qhT);qhT=setTimeout(()=>{applyQuick();const qe=$('.qq[data-qi="1"] .qh em');if(qe)qe.textContent=qVal(1)||'Elige una opción'},350)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.qhp)e.target.blur()});
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.qhp)return;clearTimeout(qhT);t.blur();applyQuick();const nx=QQ.findIndex((x,i)=>!qVal(i));qOpen=nx<0?-1:nx;renderQuick()});
 // ===== tabla de variadores =====
 let vtD='n';
 function renderVT(){const t=$('#vt');if(!t)return;const ks=Object.keys(VBR),hs=[5,10,15,20,25,30,40,50,60,75,100,125,150,200,250,300,350,400,500,600,800];
